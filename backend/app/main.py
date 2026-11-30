@@ -21,4 +21,4 @@ def health():
 def health_db():
     with engine.connect() as conn:
         conn.execute(text("SELECT 1"))
-    return {"db": "okme"}
+    return {"db": "ok"}
