@@ -7,7 +7,7 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file = ENV_FILE, extra = "ignore")
 
     database_url: str
-    app_name: str = "Agenda de eventos de Jerez"
+    app_name: str = "JereZone"
 
     cors_origins: str = "http://localhost:5173"
 

@@ -4,7 +4,7 @@ from sqlalchemy import text
 from .config import settings
 from .database import engine
 
-app = FastAPI(title="Agenda de eventos de Jerez - API")
+app = FastAPI(title=f"{settings.app_name} - API")
 
 app.add_middleware(
     CORSMiddleware,

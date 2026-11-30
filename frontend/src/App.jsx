@@ -14,7 +14,7 @@ function App(){
 
   return (
     <main>
-      <h1>Agenda de eventos de Jerez</h1>
+      <h1>JereZone</h1>
       <p>{estado}</p>
     </main>
   );
