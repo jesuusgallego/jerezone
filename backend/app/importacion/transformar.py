@@ -52,7 +52,7 @@ def elegir_imagen(evento: EventoAyto) -> ImagenAyto | None:
     for imagen in evento.imagenes:
         if imagen.url.lower().endswith(EXTENSIONES_IMAGEN):
             return imagen
-        return None
+    return None
 
 def limpiar_html(html: str) -> str:
     return nh3.clean(
