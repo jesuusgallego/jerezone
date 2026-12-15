@@ -1,3 +1,4 @@
+# Archivos que Git ignora en el frontend (viene de la plantilla de Vite): logs, librerías, resultado de compilar y archivos del editor.
 # Logs
 logs
 *.log
@@ -7,7 +8,9 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
+# Librerías descargadas con npm install (se pueden volver a generar).
 node_modules
+# Resultado de compilar la app (npm run build).
 dist
 dist-ssr
 *.local

@@ -1,4 +1,7 @@
+/* Estilos globales de toda la web (se cargan desde main.jsx). Vienen de la plantilla de Vite y los hemos dejado como base. */
+/* :root es el elemento raíz de la página. Aquí se declaran variables CSS (--nombre) que luego se reutilizan con var(--nombre). */
 :root {
+  /* Colores del tema claro: texto, títulos, fondo, bordes, color de acento, sombras... */
   --text: #6b6375;
   --text-h: #08060d;
   --bg: #fff;
@@ -11,12 +14,15 @@
   --shadow:
     rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
 
+  /* Fuentes: la del texto normal, la de los títulos y la monoespaciada (para código). */
   --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
   --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
   --mono: ui-monospace, Consolas, monospace;
 
+  /* Estilo base del texto: tamaño 18px, interlineado del 145% y la fuente --sans. */
   font: 18px/145% var(--sans);
   letter-spacing: 0.18px;
+  /* Avisa al navegador de que la web soporta tema claro y oscuro. */
   color-scheme: light dark;
   color: var(--text);
   background: var(--bg);
@@ -25,11 +31,13 @@
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 
+  /* En pantallas pequeñas (menos de 1024px de ancho, como móviles y tablets) bajamos el tamaño de letra. */
   @media (max-width: 1024px) {
     font-size: 16px;
   }
 }
 
+/* Tema oscuro: si el usuario tiene activado el modo oscuro en su sistema, cambiamos los valores de las variables de color. */
 @media (prefers-color-scheme: dark) {
   :root {
     --text: #9ca3af;
@@ -45,15 +53,19 @@
       rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
   }
 
+  /* Regla sobrante de la plantilla (ahora mismo no hay ningún #social en la app): invierte el color de los iconos en modo oscuro. */
   #social .button-icon {
     filter: invert(1) brightness(2);
   }
 }
 
+/* Quitamos el margen que el navegador pone por defecto. */
 body {
   margin: 0;
 }
 
+/* Contenedor donde React pinta la app: ancho máximo de 1126px y centrado, con borde a los lados, texto centrado */
+/* y altura mínima de toda la pantalla (100svh). display:flex en columna sirve para poder colocar el contenido en vertical. */
 #root {
   width: 1126px;
   max-width: 100%;
@@ -66,6 +78,7 @@ body {
   box-sizing: border-box;
 }
 
+/* Títulos h1 y h2: misma fuente, grosor y color. */
 h1,
 h2 {
   font-family: var(--heading);
@@ -73,6 +86,7 @@ h2 {
   color: var(--text-h);
 }
 
+/* Tamaño y márgenes del h1 (más pequeño en pantallas pequeñas). */
 h1 {
   font-size: 56px;
   letter-spacing: -1.68px;
@@ -82,6 +96,7 @@ h1 {
     margin: 20px 0;
   }
 }
+/* Tamaño y márgenes del h2 (más pequeño en pantallas pequeñas). */
 h2 {
   font-size: 24px;
   line-height: 118%;
@@ -91,10 +106,12 @@ h2 {
     font-size: 20px;
   }
 }
+/* Los párrafos no llevan margen. */
 p {
   margin: 0;
 }
 
+/* Estilo del texto de código (<code>). La clase .counter viene de la plantilla de Vite. */
 code,
 .counter {
   font-family: var(--mono);
@@ -103,6 +120,7 @@ code,
   color: var(--text-h);
 }
 
+/* Detalles extra solo para <code>: tamaño, relleno y color de fondo. */
 code {
   font-size: 15px;
   line-height: 135%;

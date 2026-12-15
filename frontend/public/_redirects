@@ -1,1 +1,3 @@
+# Redirección de Netlify para una SPA (app de una sola página): cualquier ruta que se pida se sirve con index.html y código 200.
+# Así, si el usuario recarga la página o entra directamente a una ruta de React, Netlify no da error 404 y la app carga igualmente.
 /*  /index.html  200

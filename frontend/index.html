@@ -1,13 +1,20 @@
 <!doctype html>
 <html lang="en">
+  <!-- Única página HTML de la app (es una SPA: aplicación de una sola página). El contenido lo pinta React con JavaScript dentro del div 'root'. -->
   <head>
+    <!-- Codificación de caracteres (para que se vean bien las tildes y la ñ). -->
     <meta charset="UTF-8" />
+    <!-- Icono que sale en la pestaña del navegador. -->
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <!-- Hace que la web se adapte al ancho de la pantalla (importante para móviles). -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- Título que sale en la pestaña del navegador. -->
     <title>JereZone</title>
   </head>
   <body>
+    <!-- Aquí dentro monta React toda la aplicación (ver src/main.jsx). Empieza vacío. -->
     <div id="root"></div>
+    <!-- Carga el JavaScript de la app. type="module" permite usar import/export. -->
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

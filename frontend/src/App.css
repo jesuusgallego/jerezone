@@ -1,3 +1,6 @@
+/* NOTA: este archivo viene de la plantilla de Vite y ahora mismo NO se importa en ningún sitio (App.jsx no lo usa), */
+/* así que no afecta a la web. Lo dejamos por si hace falta más adelante. */
+/* Botón contador de la demo: con borde que cambia al pasar el ratón (hover) y al enfocarlo con teclado (focus-visible). */
 .counter {
   font-size: 16px;
   padding: 5px 10px;
@@ -17,6 +20,7 @@
   }
 }
 
+/* Imágenes decorativas de la demo (logos apilados con transformaciones 3D). */
 .hero {
   position: relative;
 
@@ -56,6 +60,7 @@
   }
 }
 
+/* Contenedor central de la demo: contenido en columna y centrado. */
 #center {
   display: flex;
   flex-direction: column;
@@ -70,6 +75,7 @@
   }
 }
 
+/* Bloque inferior de la demo con los enlaces a documentación y redes (dos columnas; una sola en móvil). */
 #next-steps {
   display: flex;
   border-top: 1px solid var(--border);
@@ -95,6 +101,7 @@
   }
 }
 
+/* Columna de documentación: lleva una línea a la derecha, o abajo en pantallas pequeñas. */
 #docs {
   border-right: 1px solid var(--border);
 
@@ -104,6 +111,7 @@
   }
 }
 
+/* Lista de enlaces con iconos: botones con fondo suave y sombra al pasar el ratón. */
 #next-steps ul {
   list-style: none;
   padding: 0;
@@ -153,6 +161,7 @@
   }
 }
 
+/* Espacio vacío separador con una línea arriba. */
 #spacer {
   height: 88px;
   border-top: 1px solid var(--border);
@@ -161,6 +170,7 @@
   }
 }
 
+/* Pequeños triángulos decorativos en los extremos de una línea. */
 .ticks {
   position: relative;
   width: 100%;
