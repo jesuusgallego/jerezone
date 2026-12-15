@@ -5,13 +5,19 @@ from pathlib import Path
 
 from app.importacion.esquemas import EventoAyto, lista_eventos
 
-# Recibe la ruta del JSON y devuelve la lista de eventos.
-# Si el JSON está mal formado o le falta algún campo, pydantic lanza un error de validación.
-def leer_fichero(ruta: Path) -> list[EventoAyto]:
-    # utf-8-sig = utf-8 pero quitando el BOM (un carácter invisible que algunos programas ponen al principio del fichero y que rompería el JSON).
-    contenido = ruta.read_text(encoding="utf-8-sig")
+# Recibe el JSON como texto y devuelve la lista de eventos ya validados
+# La saparamos de leer_fichero para poder usarla también con el JSON que descarguemos de internet, que no viene de un fichero
+# Si el JSON está mal formado o le falta algún campo, pydantic lanza un error de validación
+def leer_json(contenido: str) -> list[EventoAyto]:
     # Comprueba el JSON y lo convierte a objetos de Python en un solo paso.
     return lista_eventos.validate_json(contenido)
+
+# Recibe la ruta de un JSON guardado en el disco y devuelve la lista de eventos
+def leer_fichero(ruta: Path) -> list[EventoAyto]:
+    # utf-8-sig = utf-8 pero quitando el BOM (un carácter invisisible que algunos programas ponen al principio del fichero)
+    contenido = ruta.read_text(encoding="utf-8-sig")
+    # El resto del trabajo ya lo hace leer_json
+    return leer_json(contenido)
 
 # Este bloque solo se ejecuta si lanzamos el archivo directamente (por ejemplo: python -m app.importacion.lector fichero.json, desde backend).
 # Es una prueba rápida: lee el fichero e imprime cuántos elementos hay y los datos del primero.
