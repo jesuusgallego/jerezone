@@ -23,5 +23,12 @@ class Settings(BaseSettings):
     # Por defecto es el servidor de desarrollo del frontend (Vite, puerto 5173).
     cors_origins: str = "http://localhost:5173"
 
+    # Clave secreta que hay que mandar para poder lanzar la importación. Así no la puede ejecutar cualquiera que conozca la URL.
+    # No tiene valor por defecto: si falta en el .env, la app no arranca
+    token_importacion: str
+
+    # Dirección de la API de eventos del Ayuntamiento. Es opcional porque todavía no tenemos la real.
+    url_ayuntamiento: str | None = None
+
 # Creamos UNA sola instancia de la configuración y la importamos desde el resto de archivos (from .config import settings).
 settings = Settings()
