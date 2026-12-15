@@ -1,3 +1,7 @@
+# Dependencias del backend (se instalan con: pip install -r requirements.txt). Las más importantes:
+# fastapi + uvicorn = la API y el servidor que la ejecuta | SQLAlchemy + psycopg = base de datos PostgreSQL | alembic = migraciones
+# pydantic + pydantic-settings = validar datos y leer el .env | nh3 = limpiar el HTML de las descripciones
+# El resto son librerías que arrastran las anteriores.
 alembic==1.20.1
 annotated-doc==0.0.7
 annotated-types==0.8.0

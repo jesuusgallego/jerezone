@@ -1,3 +1,5 @@
+## Plantilla que usa Alembic para crear cada migración nueva (cuando lanzamos alembic revision ...).
+## Lo que va entre ${...} lo rellena Alembic (mensaje, id, fechas...). Las líneas con ## son comentarios de Mako y NO salen en las migraciones generadas.
 """${message}
 
 Revision ID: ${up_revision}
