@@ -1,4 +1,5 @@
 {
+    // Ajustes de VS Code solo para este proyecto: usar conda para gestionar los entornos y los paquetes de Python.
     "python-envs.defaultEnvManager": "ms-python.python:conda",
     "python-envs.defaultPackageManager": "ms-python.python:conda"
 }

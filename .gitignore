@@ -1,4 +1,9 @@
+# Cosas que Git NO debe subir al repositorio.
+# Entorno virtual de Python (se puede volver a crear con requirements.txt).
 .venv/
+# Librerías de Node del frontend (se recrean con npm install).
 node_modules/
+# Caché que genera Python al ejecutar el código.
 __pycache__/
+# Variables secretas (contraseñas, URL de la base de datos...): nunca se suben al repositorio.
 .env
