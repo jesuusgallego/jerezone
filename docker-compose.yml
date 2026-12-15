@@ -1,14 +1,21 @@
+# Docker Compose levanta la base de datos PostgreSQL en un contenedor, para no tener que instalarla en el ordenador (docker compose up -d).
 services:
+  # Servicio 'db' = nuestra base de datos.
   db:
+    # Imagen oficial de PostgreSQL, versión 16.
     image: postgres:16
+    # Usuario, contraseña y nombre de la base de datos. Los valores se leen de las variables del archivo .env, así no se escriben aquí.
     environment:
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_DB: ${POSTGRES_DB}
+    # Publica el puerto 5432 del contenedor en el 5432 del ordenador (formato puerto_ordenador:puerto_contenedor), para poder conectarnos desde el backend.
     ports:
       - "5432:5432"
+    # Volumen: guarda los datos de Postgres fuera del contenedor (en 'pgdata'), así no se pierden al apagarlo o recrearlo.
     volumes:
       - pgdata:/var/lib/postgresql/data
 
+# Aquí se declara el volumen con nombre pgdata (lo gestiona Docker).
 volumes:
   pgdata:
