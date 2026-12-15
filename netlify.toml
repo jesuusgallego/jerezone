@@ -1,0 +1,13 @@
+# Archivo de configuración de Netlify para el frontend de JereZone.
+# Solo ponemos aquí la regla para no reconstruir la web cuando cambia únicamente el backend.
+# El resto de ajustes (carpeta base, comando de build y carpeta de publicación)
+# se quedan tal cual están en el panel de Netlify.
+
+[build]
+  # Netlify ejecuta este comando antes de construir la web:
+  #  - si devuelve 0 (no hay cambios dentro de frontend/), se salta el build y no gasta créditos.
+  #  - si devuelve 1 (sí hay cambios en frontend/), construye con normalidad.
+  # $CACHED_COMMIT_REF es el último commit que se desplegó y $COMMIT_REF el que acaba de llegar.
+  # `git rev-parse --show-toplevel` da la carpeta raíz del repo, así la ruta es la misma
+  # aunque Netlify ejecute el comando desde otra carpeta (por ejemplo desde frontend/).
+  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- $(git rev-parse --show-toplevel)/frontend"
