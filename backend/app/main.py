@@ -4,6 +4,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 from .config import settings
 from .database import engine
+from .rutas.importar import router as router_importar
 
 # Creamos la aplicación FastAPI. El título es el que sale en la documentación automática (/docs).
 app = FastAPI(title=f"{settings.app_name} - API")
@@ -18,6 +19,9 @@ app.add_middleware(
     allow_methods = ["*"],
     allow_headers = ["*"]
 )
+
+#Enganchamos las rutas de importación a la app
+app.include_router(router_importar)
 
 # Ruta de comprobación: sirve para ver rápido si la API está levantada. Devuelve {"status": "ok"}.
 # El frontend la usa para saber si tiene conexión con el backend.
