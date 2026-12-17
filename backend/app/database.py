@@ -13,7 +13,7 @@ engine = create_engine(settings.database_url, pool_pre_ping=True)
 SessionLocal = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
 
 # Dependencia de FastAPI: abre una sesión, se la 'presta' a la ruta que la pida (yield) y, cuando la ruta termina,
-# la cierra siempre (finally), haya ido bien o mal. De momento ninguna ruta la usa, pero ya la dejamos preparada.
+# la cierra siempre (finally), haya ido bien o mal.
 def get_db():
     db = SessionLocal()
     try:
