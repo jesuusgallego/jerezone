@@ -20,21 +20,29 @@ const formatoPrecio = new Intl.NumberFormat("es-ES", {
 function TarjetaEvento({evento}){
     // Las sesiones ya vienen ordenadas, así que la primera es la más cercana
     const proxima = evento.sesiones[0];
-    const otrasFecha = evento.sesiones.length -1;
+    const otrasFechas = evento.sesiones.length -1;
 
-    return (
-        <article>
-            {/* Solo hay imagen si el evento la trae*/}
-            {evento.url_imagen && (
-                <img src={evento.url_imagen} alt={evento.texto_alt_imagen ?? ""} width="240" loading="lazy" />
-            )}
-            <p>
-                {evento.categoria.nombre}
-                {evento.origen === "ayuntamiento" && " · Oficial"}
-            </p>
-            <p>{evento.lugar.nombre}</p>
-            {/* Si no sabemos el precio no ponemos nada*/}
-            {evento.precio !== null && <p>{formatoPrecio.format(evento.precio)}</p>}  
+      return (
+        <article className="tarjeta">
+        {/* El hueco sale siempre, así todas las tarjetas quedan iguales */}
+            <div className="tarjeta-foto">
+                {evento.url_imagen && (
+                    <img src={evento.url_imagen} alt={evento.texto_alt_imagen ?? ""} loading="lazy" />
+                )}
+            </div>
+            <div className="tarjeta-texto">
+                <p className="etiquetas">
+                    {evento.origen === "ayuntamiento" && <span className="oficial">Oficial</span>}
+                    <span>{evento.categoria.nombre}</span>
+                </p>
+                <h2>{evento.titulo}</h2>
+                <p className="fecha">
+                    {formatoFecha.format(new Date(proxima.fecha_inicio))}
+                    {otrasFechas > 0 && ` (+${otrasFechas} más)`}
+                </p>
+                <p>{evento.lugar.nombre}</p>
+                {evento.precio !== null && <p>{formatoPrecio.format(evento.precio)}</p>}
+            </div>
         </article>
     );
 }

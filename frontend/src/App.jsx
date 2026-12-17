@@ -18,17 +18,24 @@ function App(){
     .catch(() => setError("No se han podido cargar los eventos"));
   }, []);
 
+  // <> </> agrupa la cabcera y el contenido sin crear un div de más
   return (
-    <main>
-      <h1>JereZone</h1>
-      {error && <p>{error}</p>}
-      {!error && eventos === null && <p>Cargando eventos...</p>}
-      {eventos?.length === 0 && <p>No hay próximos eventos</p>}
-      {/* key le sirve a React para distinguir cada tarjeta de la lista */}
-      {eventos?.map((evento) => (
-        <TarjetaEvento key={evento.id} evento={evento} />
-      ))}
-    </main>
+    <>
+      <header className="cabecera">
+        <h1><img src="/jerezone-wordmark.svg" alt="JereZone" /></h1>
+        <p>Qué hacer en Jerez</p>
+      </header>
+      <main>
+        {error && <p>{error}</p>}
+        {!error && eventos === null && <p>Cargando eventos...</p>}
+        {eventos?.length === 0 && <p>No hay próximos eventos</p>}
+        <div className="lista">
+          {eventos?.map((evento) => (
+            <TarjetaEvento key={evento.id} evento={evento} />
+          ))}
+        </div>
+      </main>
+    </>
   );
 }
 

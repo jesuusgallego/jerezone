@@ -1,129 +1,116 @@
-/* Estilos globales de toda la web (se cargan desde main.jsx). Vienen de la plantilla de Vite y los hemos dejado como base. */
-/* :root es el elemento raíz de la página. Aquí se declaran variables CSS (--nombre) que luego se reutilizan con var(--nombre). */
+/* Colores del prototipo en variables, para cambiarlos en un solo sitio */
 :root {
-  /* Colores del tema claro: texto, títulos, fondo, bordes, color de acento, sombras... */
-  --text: #6b6375;
-  --text-h: #08060d;
-  --bg: #fff;
-  --border: #e5e4e7;
-  --code-bg: #f4f3ec;
-  --accent: #aa3bff;
-  --accent-bg: rgba(170, 59, 255, 0.1);
-  --accent-border: rgba(170, 59, 255, 0.5);
-  --social-bg: rgba(244, 243, 236, 0.5);
-  --shadow:
-    rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
-
-  /* Fuentes: la del texto normal, la de los títulos y la monoespaciada (para código). */
-  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --mono: ui-monospace, Consolas, monospace;
-
-  /* Estilo base del texto: tamaño 18px, interlineado del 145% y la fuente --sans. */
-  font: 18px/145% var(--sans);
-  letter-spacing: 0.18px;
-  /* Avisa al navegador de que la web soporta tema claro y oscuro. */
-  color-scheme: light dark;
-  color: var(--text);
-  background: var(--bg);
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-
-  /* En pantallas pequeñas (menos de 1024px de ancho, como móviles y tablets) bajamos el tamaño de letra. */
-  @media (max-width: 1024px) {
-    font-size: 16px;
-  }
+  --tinta: #141414;
+  --gris: #5c5c5c;
+  --azul: #0033a0;
+  --fondo: #ffffff;
 }
 
-/* Tema oscuro: si el usuario tiene activado el modo oscuro en su sistema, cambiamos los valores de las variables de color. */
-@media (prefers-color-scheme: dark) {
-  :root {
-    --text: #9ca3af;
-    --text-h: #f3f4f6;
-    --bg: #16171d;
-    --border: #2e303a;
-    --code-bg: #1f2028;
-    --accent: #c084fc;
-    --accent-bg: rgba(192, 132, 252, 0.15);
-    --accent-border: rgba(192, 132, 252, 0.5);
-    --social-bg: rgba(47, 48, 58, 0.5);
-    --shadow:
-      rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
-  }
-
-  /* Regla sobrante de la plantilla (ahora mismo no hay ningún #social en la app): invierte el color de los iconos en modo oscuro. */
-  #social .button-icon {
-    filter: invert(1) brightness(2);
-  }
-}
-
-/* Quitamos el margen que el navegador pone por defecto. */
-body {
-  margin: 0;
-}
-
-/* Contenedor donde React pinta la app: ancho máximo de 1126px y centrado, con borde a los lados, texto centrado */
-/* y altura mínima de toda la pantalla (100svh). display:flex en columna sirve para poder colocar el contenido en vertical. */
-#root {
-  width: 1126px;
-  max-width: 100%;
-  margin: 0 auto;
-  text-align: center;
-  border-inline: 1px solid var(--border);
-  min-height: 100svh;
-  display: flex;
-  flex-direction: column;
+/* Así el padding no hace las cajas más anchas de la cuenta */
+* {
   box-sizing: border-box;
 }
 
-/* Títulos h1 y h2: misma fuente, grosor y color. */
-h1,
-h2 {
-  font-family: var(--heading);
-  font-weight: 500;
-  color: var(--text-h);
+body {
+  margin: 0;
+  font-family: "Barlow", system-ui, sans-serif;
+  color: var(--tinta);
+  background: var(--fondo);
 }
 
-/* Tamaño y márgenes del h1 (más pequeño en pantallas pequeñas). */
-h1 {
-  font-size: 56px;
-  letter-spacing: -1.68px;
-  margin: 32px 0;
-  @media (max-width: 1024px) {
-    font-size: 36px;
-    margin: 20px 0;
-  }
-}
-/* Tamaño y márgenes del h2 (más pequeño en pantallas pequeñas). */
-h2 {
-  font-size: 24px;
-  line-height: 118%;
-  letter-spacing: -0.24px;
-  margin: 0 0 8px;
-  @media (max-width: 1024px) {
-    font-size: 20px;
-  }
-}
-/* Los párrafos no llevan margen. */
+/* Quitamos los márgenes por defecto y damos los nuestros donde toque */
+h1,
+h2,
 p {
   margin: 0;
 }
 
-/* Estilo del texto de código (<code>). La clase .counter viene de la plantilla de Vite. */
-code,
-.counter {
-  font-family: var(--mono);
-  display: inline-flex;
-  border-radius: 4px;
-  color: var(--text-h);
+/* Cabecera con la línea negra de debajo */
+.cabecera {
+  padding: 20px 16px 14px;
+  border-bottom: 1px solid var(--tinta);
 }
 
-/* Detalles extra solo para <code>: tamaño, relleno y color de fondo. */
-code {
-  font-size: 15px;
-  line-height: 135%;
-  padding: 4px 8px;
-  background: var(--code-bg);
+.cabecera img {
+  display: block;
+  width: 190px;
+}
+
+.cabecera p {
+  margin-top: 6px;
+  color: var(--azul);
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+/* Contenido centrado, para que en el ordenador no se estire demasiado */
+main {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+/* Rejilla: caben tantas columnas de 260px como deje la pantalla (en el móvil, una) */
+.lista {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+}
+
+/* Tarjeta de evento, sin esquinas redondeadas */
+.tarjeta {
+  border: 1px solid var(--tinta);
+}
+
+/* Hueco de la foto: si no hay imagen se queda en azul */
+.tarjeta-foto {
+  aspect-ratio: 16 / 9;
+  background: var(--azul);
+}
+
+/* cover recorta la imagen en vez de deformarla */
+.tarjeta-foto img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.tarjeta-texto {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px;
+}
+
+.tarjeta h2 {
+  font-family: "Barlow Condensed", sans-serif;
+  font-size: 24px;
+  font-weight: 900;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+/* Categoría y distintivo de oficial */
+.etiquetas {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--gris);
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.oficial {
+  padding: 3px 6px;
+  color: var(--fondo);
+  background: var(--azul);
+}
+
+.fecha {
+  font-weight: 700;
 }
