@@ -164,14 +164,20 @@ Copia este ejemplo y cambia los valores. El `.env` está en el `.gitignore`, as�
 ```env
 # Datos que usa Docker para crear la base de datos
 POSTGRES_USER=jerezone
-POSTGRES_PASSWORD=cambia_esta_contrasena
+POSTGRES_PASSWORD=tu_contrasena
 POSTGRES_DB=jerezone
 
 # URL de conexión que usa el backend (formato: driver://usuario:contraseña@host:puerto/base_de_datos)
-DATABASE_URL=postgresql+psycopg://jerezone:cambia_esta_contrasena@localhost:5432/jerezone
+DATABASE_URL=postgresql+psycopg://jerezone:tu_contrasena@localhost:5432/jerezone
 
 # Webs que pueden llamar a la API desde el navegador (separadas por comas)
 CORS_ORIGINS=http://localhost:5173
+
+# Clave secreta para lanzar la importación. Es obligatoria
+TOKEN_IMPORTACION=rellena_con_tu_token
+
+# Dirección de la API de eventos del Ayuntamiento
+URL_AYUNTAMIENTO=url_de_la_api_cuando_este_disponible
 ```
 
 ### 3. Levantar la base de datos
@@ -246,6 +252,8 @@ npm run preview    # probar la versión de producción en local
 | `DATABASE_URL` | Backend y Alembic | URL de conexión a la BD. **Obligatoria**: si falta, la app no arranca. |
 | `CORS_ORIGINS` | Backend | Webs con permiso para llamar a la API, separadas por comas. Por defecto `http://localhost:5173`. |
 | `VITE_API_URL` | Frontend | Dirección de la API. Si no existe, usa `http://127.0.0.1:8000`. |
+| `TOKEN_IMPORTACION` | Backend | Clave que hay que mandar para lanzar la importación. **Obligatoria**: si falta, la app no arranca. |
+| `URL_AYUNTAMIENTO` | Backend | Dirección de la API de eventos del Ayuntamiento. Opcional. |
 
 ---
 
@@ -256,6 +264,8 @@ npm run preview    # probar la versión de producción en local
 | `GET` | `/health` | Comprueba que la API está levantada. Devuelve `{"status": "ok"}`. |
 | `GET` | `/health/db` | Igual, pero comprobando también la conexión con la base de datos. |
 | `GET` | `/docs` | Documentación interactiva (Swagger UI), generada por FastAPI. |
+| `GET` | `/eventos` | Agenda pública: eventos con sesiones futuras y no canceladas, ordenados por fecha. Admite `?desde=AAAA-MM-DD` opcional. |
+| `POST` | `/importar/ayuntamiento` | Descarga el JSON del Ayuntamiento y lo guarda en la BD. Exige la cabecera `X-Token-Importacion`. |
 
 ---
 
@@ -266,6 +276,7 @@ npm run preview    # probar la versión de producción en local
 - **CORS restringido** a las webs indicadas en `CORS_ORIGINS`.
 - **Validación de entrada** con pydantic: se rechazan datos con campos que faltan o de tipo incorrecto.
 - **Contraseñas** guardadas como hash, nunca en claro.
+- **Ruta de importación protegida** con una clave en cabecera que se comara con `secrets.compare_digest`, siempre tarda lo mismo.
 
 ---
 
@@ -275,7 +286,7 @@ npm run preview    # probar la versión de producción en local
   - `frontend/public/_redirects` redirige cualquier ruta a `index.html`, necesario para que una SPA no dé 404 al recargar.
   - `netlify.toml` define un `ignore` que se salta el build cuando el commit no modifica nada dentro de `frontend/`.
   - En Netlify hay que definir `VITE_API_URL` apuntando a la API desplegada.
-- **Backend**: preparado para desplegar (`requirements.txt` con versiones fijadas y CORS configurable por variable de entorno). Al desplegar hay que definir `DATABASE_URL` y `CORS_ORIGINS` con los valores de producción.
+- **Backend**: Render (API) y Neon (DB) (`requirements.txt` con versiones fijadas y CORS configurable por variable de entorno). Al desplegar hay que definir `DATABASE_URL`, `CORS_ORIGINS` y `TOKEN_IMPORTACION` con los valores de producción.
 
 ---
 
