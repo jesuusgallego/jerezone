@@ -21,7 +21,7 @@ class LugarSalida(EsquemaSalida):
     nombre: str
     direccion: str | None
 
-# Cada fecha y hora concreta del evento
+# Cada fecha y hora concreta de cada sesión del evento
 class SesionSalida(EsquemaSalida):
     id: int
     fecha_inicio: datetime
@@ -40,3 +40,16 @@ class EventoSalida(EsquemaSalida):
     categoria: CategoriaSalida
     lugar: LugarSalida
     sesiones: list[SesionSalida]
+
+# En el detalle la sesión lleva además si está cancelada y el enlace original
+class SesionDetalleSalida(SesionSalida):
+    cancelado: bool
+    url_origen: str | None
+
+# Un evento con todos sus datos, para la página de detalle
+# Hereda todo de EventoSalida y solo añadimos lo que cambia
+class EventoDetalleSalida(EventoSalida):
+    # HTML que ya se limpió con nh3 al importar
+    descripcion: str | None
+    # Sustituimos la lista de sesiones por la versión con más campos
+    sesiones: list[SesionDetalleSalida]

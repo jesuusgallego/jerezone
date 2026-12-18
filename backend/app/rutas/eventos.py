@@ -1,10 +1,10 @@
 # Rutas públicas de la agenda: se pueden consultar sin token ni cuenta
 from datetime import date
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import func, select
-from sqlalchemy.orm import Session, contains_eager, joinedload
+from sqlalchemy.orm import Session, contains_eager, joinedload, selectinload
 from app.database import get_db
-from app.esquemas import EventoSalida
+from app.esquemas import EventoSalida, EventoDetalleSalida
 from app.models import Evento, Sesion
 
 router = APIRouter(prefix="/eventos", tags=["Eventos"])
@@ -38,3 +38,26 @@ def listar_eventos(desde: date | None = None, db: Session = Depends(get_db)):
 
     # El join repite el evento una vez por sesión, unique() los junta
     return db.scalars(consulta).unique().all()
+
+# Devuelve un solo evento con todas sus sesiones
+@router.get("/{id_evento}", response_model=EventoDetalleSalida)
+def obtener_evento(id_evento: int, db: Session = Depends(get_db)):
+    consulta = (
+        select(Evento)
+        .where(Evento.id == id_evento)
+        .options(
+            # Cada envento tiene una categoría y un lugar, van en la misma consulta
+            joinedload(Evento.categoria),
+            joinedload(Evento.lugar),
+            # Un evento puede tener muchas sesiones, por lo que las pedimos
+            # en una segunda consulta
+            selectinload(Evento.sesiones),
+        )
+    )
+    evento = db.scalars(consulta).first()
+
+    # Si el id no existe, devuelve un error 404
+    if evento is None:
+        raise HTTPException(status_code=404, detail="Evento no encontrado")
+
+    return evento

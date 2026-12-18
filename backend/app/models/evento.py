@@ -73,7 +73,10 @@ class Evento(Base):
     # Un evento tiene MUCHAS sesiones (por eso es una lista). back_populates enlaza esta relación con 'evento' de la clase Sesion (van en pareja).
     # cascade='all, delete-orphan' -> si borramos el evento se borran sus sesiones, y si quitamos una sesión de la lista también se borra de la BD.
     sesiones: Mapped[list["Sesion"]] = relationship(
-        back_populates="evento", cascade="all, delete-orphan"
+        back_populates="evento", 
+        cascade="all, delete-orphan",
+        # Siempre ordenadas por fecha
+        order_by="Sesion.fecha_inicio"
     )
 
 # Cada fecha/hora concreta en la que ocurre un evento.
