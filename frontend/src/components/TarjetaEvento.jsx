@@ -1,5 +1,7 @@
 // Pinta un evento de la agenda, tal cual lo manda la API
 
+import { useState } from "react";
+
 // La fecha está en español y con la hora española
 const formatoFecha = new Intl.DateTimeFormat("es-ES", {
     weekday: "short",
@@ -22,12 +24,16 @@ function TarjetaEvento({evento}){
     const proxima = evento.sesiones[0];
     const otrasFechas = evento.sesiones.length -1;
 
+    // Si la foto no carga la quitamos
+    const [fotoRota, setFotoRota] = useState(false);
+
       return (
         <article className="tarjeta">
         {/* El hueco sale siempre, así todas las tarjetas quedan iguales */}
             <div className="tarjeta-foto">
-                {evento.url_imagen && (
-                    <img src={evento.url_imagen} alt={evento.texto_alt_imagen ?? ""} loading="lazy" />
+                {evento.url_imagen && !fotoRota && (
+                    <img src={evento.url_imagen} alt={evento.texto_alt_imagen ?? ""} loading="lazy" 
+                    onError={() => setFotoRota(true)}/>
                 )}
             </div>
             <div className="tarjeta-texto">
