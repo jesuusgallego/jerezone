@@ -1,65 +1,27 @@
-// Componente principal, por ahora es la agenda pública
-import { useEffect, useState } from "react";
-import { obtenerEventos } from "./api";
-import TarjetaEvento from "./components/TarjetaEvento";
-import FiltroCategorias from "./components/FiltroCategorias";
-
-// Fecha opcional escrita en la barra de direcciones
-const desde = new URLSearchParams(window.location.search).get("desde");
+// Componente principal: cabecera común y la pantalla que toque según su URL
+import { Routes, Route, Link} from "react-router-dom";
+import Agenda from "./pages/Agenda";
+import DetalleEvento from "./pages/DetalleEvento";
 
 function App(){
-  // null significa que la API todavía no ha contestado
-  const [eventos, setEventos] = useState(null);
-  const [error, setError] = useState("");
-
-  // null significa todas las categorías; si no es asi, el nombre de la
-  // categoría elegida
-  const [categoria, setCategoria] = useState(null);
-
-  // Nombres de categoría sin repetir
-  // Mientras eventos es null usamos una lista vacía
-  const categorias = [...new Set((eventos ?? []).map((e) => e.categoria.nombre))];
-
-  // Si hay una categoría elegida nos quedamos solo con esos eventos
-  const eventosVisibles = categoria ? eventos.filter((e) => e.categoria.nombre === categoria)
-    : eventos;
-
-  // Pedimos los eventos una vez, al cargar la pantalla
-  useEffect(() => {
-    obtenerEventos(desde)
-    .then(setEventos)
-    .catch(() => setError("No se han podido cargar los eventos"));
-  }, []);
-
-  // <> </> agrupa la cabcera y el contenido sin crear un div de más
-  return (
-    <>
-      <header className="cabecera">
-        <h1><img src="/jerezone-wordmark.svg" alt="JereZone" /></h1>
-        <p>Qué hacer en Jerez</p>
-      </header>
-      <main>
-        {error && <p>{error}</p>}
-        {!error && eventos === null && <p>Cargando eventos...</p>}
-
-        {/* Los botones solo salen cuando ya hay eventos */}
-        {eventos && (
-          <FiltroCategorias
-            categorias={categorias}
-            seleccionada={categoria}
-            alCambiar={setCategoria}
-          />
-        )}
-
-        {eventosVisibles?.length === 0 && <p>No hay próximos eventos</p>}
-        <div className="lista">
-          {eventosVisibles?.map((evento) => (
-            <TarjetaEvento key={evento.id} evento={evento} />
-          ))}
-        </div>
-      </main>
-    </>
-  );
+    return (
+        <>
+            <header className="cabecera">
+                {/* Link es como un <a>, pero cambia de pantalla sin recargar toda la página*/}
+                <h1>
+                    <Link to="/"><img src="/jerezone-wordmark.svg" alt="JereZone" /></Link>
+                </h1>
+                <p>Qué hacer en Jerez</p>
+            </header>
+            <main>
+                {/* Solo se pinta la Route cuya ruta coincide con la URL actual */}
+                <Routes>
+                    <Route path="/" element={<Agenda />} />
+                    <Route path="/eventos/:id" element={<DetalleEvento />} />
+                </Routes>
+            </main>
+        </>
+    );
 }
 
 export default App;

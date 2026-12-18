@@ -16,3 +16,22 @@ export async function obtenerEventos(desde){
 
     return respuesta.json();
 }
+
+// Pide un solo evento con todos sus datos
+// Devuelve null si el evento no existe
+export async function obtenerEvento(id){
+    const respuesta = await fetch(`${API_URL}/eventos/${id}`);
+
+    // Fallo 404 para dejar claro que el evento no existe y no falla el servidor
+    // Devolvemos null para que se muestre por pantalla "Evento no encontrado"
+    if (respuesta.status === 404){
+        return null;
+    }
+
+    // Cualquier otro error, se trata como tal
+    if (!respuesta.ok){
+        throw new Error(`La API ha respondido con un error ${respuesta.status}`);
+    }
+
+    return respuesta.json();
+}

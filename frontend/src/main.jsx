@@ -6,10 +6,17 @@ import './index.css'
 // Componente principal de la app.
 import App from './App.jsx'
 
+import { BrowserRouter } from 'react-router-dom'
+
 // Buscamos el div con id='root' y le decimos a React que dibuje ahí la aplicación.
 createRoot(document.getElementById('root')).render(
-  // StrictMode es un modo de desarrollo que avisa de posibles fallos (por ejemplo, ejecuta los efectos dos veces para detectarlos). En producción no hace nada.
+  // StrictMode es un modo de desarrollo que avisa de posibles fallos 
+  // (por ejemplo, ejecuta los efectos dos veces para detectarlos). 
+  // En producción no hace nada.
   <StrictMode>
-    <App />
+    {/* BrowserRouter vigila la URL del navegador para que React sepa qué pantalla toca */}
+    <BrowserRouter>
+      <App />
+    </BrowserRouter>
   </StrictMode>,
 )
