@@ -124,7 +124,7 @@ function DetalleEvento(){
                 {evento.descripcion && (
                     <>
                         <h3>Descripción</h3>
-                        <div className="descripción"
+                        <div className="descripcion"
                         dangerouslySetInnerHTML={{ __html: evento.descripcion }} />
                     </>
                 )}
