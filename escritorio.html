@@ -1,0 +1,885 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JereZone · Prototipo de escritorio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@700;900&display=swap" rel="stylesheet">
+<style>
+/* =========================================================
+   JereZone · prototipo navegable de ESCRITORIO
+   Mismo estilo que el prototipo móvil (gh-pages): blanco y negro,
+   esquinas rectas, azul #0033A0 solo de acento y fuentes Barlow.
+   ========================================================= */
+
+/* ---- colores del prototipo móvil, guardados en variables para no repetirlos ---- */
+:root{
+  --ink:#141414;      /* negro de texto y bordes */
+  --azul:#0033A0;     /* azul de Jerez (solo acento) */
+  --terra:#B5432F;    /* terracota */
+  --oro:#C9A66B;      /* dorado */
+  --vino:#6E1F2F;     /* granate */
+  --gris:#5C5C5C;     /* texto secundario */
+  --suave:#F0EFEC;    /* fondo gris clarito */
+  --rojo:#E4002B;     /* "En curso" y borrar */
+  --ia:#6D28D9;       /* etiqueta "IA" */
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Barlow',system-ui,sans-serif;color:var(--ink);background:#fff}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--azul);outline-offset:2px}
+
+/* ---- las dos clases de texto que más se repiten en el móvil ---- */
+.d{font-family:'Barlow Condensed',sans-serif;font-weight:900;text-transform:uppercase;line-height:1;margin:0}
+.k{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+.azul{color:var(--azul)} .gris{color:var(--gris)}
+.wrap{max-width:1280px;margin:0 auto;padding:0 40px}
+.sc{scrollbar-width:none} .sc::-webkit-scrollbar{display:none}
+
+/* ---- barrita oscura de arriba (solo del prototipo, no de la app) ---- */
+#proto{background:#1F1F1F;color:#BDBDBD;height:40px;display:flex;align-items:center;gap:14px;padding:0 24px;font-size:13px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+#proto b{color:#fff;font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:21px;letter-spacing:.02em}
+#proto select{font:600 13px 'Barlow',sans-serif;padding:5px 8px;background:#fff;color:var(--ink);border:1px solid #fff;border-radius:0}
+#proto label{margin-left:auto;display:flex;align-items:center;gap:8px;cursor:pointer}
+
+/* ---- barra de navegación de arriba (en el móvil era la de abajo) ---- */
+.top{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--ink)}
+.top .wrap{display:flex;align-items:center;height:76px;gap:56px}
+.nav{display:flex;gap:6px;height:100%}
+.nav a{position:relative;display:flex;align-items:center;gap:8px;padding:0 18px;color:var(--gris);font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+.nav a:hover{color:var(--ink)}
+.nav a.on{color:var(--azul)}
+.nav a.on::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:4px;background:var(--azul)}
+.nav .mas{width:30px;height:24px;background:var(--azul);color:#fff;display:flex;align-items:center;justify-content:center}
+.top .der{margin-left:auto;display:flex;align-items:center;gap:12px}
+
+/* ---- botones ---- */
+.btn{height:54px;padding:0 28px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;font-size:15px;border:1px solid transparent;background:none;color:var(--ink)}
+.btn.p{background:var(--azul);color:#fff}
+.btn.b{background:#fff;color:var(--azul)}
+.btn.o{border-color:var(--ink);background:#fff}
+.btn.oa{border-color:var(--azul);color:var(--azul);background:#fff}
+.btn.r{border-color:var(--rojo);color:var(--rojo);background:#fff}
+.btn.rr{background:var(--rojo);color:#fff}
+.btn.bl{border-color:#fff;color:#fff}
+.btn.sm{height:40px;padding:0 16px;font-size:13px}
+.btn.full{width:100%}
+.btn:hover{filter:brightness(.93)}
+.cuad{width:40px;height:40px;padding:0;border:1px solid var(--ink);background:#fff;color:var(--ink);display:inline-flex;align-items:center;justify-content:center}
+.cuad.sin{border:0}
+.ch{height:36px;padding:0 16px;border:1px solid var(--ink);background:#fff;color:var(--ink);font:700 13px 'Barlow',sans-serif;text-transform:uppercase;letter-spacing:.05em}
+.ch.on{background:var(--ink);color:#fff}
+.ch.az.on{background:var(--azul)}
+.tab{height:40px;padding:0 28px;border:1px solid var(--ink);background:#fff;color:var(--ink);font:700 13px 'Barlow',sans-serif;text-transform:uppercase;letter-spacing:.06em}
+.tab.on{background:var(--ink);color:#fff}
+.tab + .tab{margin-left:-1px}
+
+/* ---- cabecera de cada página ---- */
+.ph{border-bottom:1px solid var(--ink)}
+.ph .wrap{padding-top:36px;padding-bottom:28px;display:flex;align-items:flex-end;gap:24px}
+.ph h1{font-size:64px}
+.ph .k{display:block;margin-bottom:8px}
+
+/* ---- campos de formulario ---- */
+input:not([type=checkbox]),textarea{border:1px solid var(--ink);padding:0 14px;font:500 16px 'Barlow',sans-serif;color:var(--ink);width:100%;height:50px;border-radius:0;background:#fff}
+textarea{padding:12px 14px;line-height:1.4;resize:none}
+.campo{display:flex;flex-direction:column;gap:6px}
+.ia{font-size:10px;font-weight:700;letter-spacing:.08em;background:var(--ia);color:#fff;padding:2px 5px;margin-left:6px}
+
+/* ---- tarjetas de evento (agenda) ---- */
+.card{flex:0 0 212px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.card .cartel{height:254px;padding:10px;display:flex;flex-direction:column;gap:4px;align-items:flex-start}
+.card:hover .cartel{outline:3px solid var(--ink);outline-offset:-3px}
+.card .t{font-weight:700;font-size:17px;line-height:1.15}
+.card .l{font-size:13px;font-weight:500;color:var(--gris);margin-top:-4px}
+.etq{background:#fff;color:var(--ink);padding:3px 6px}
+.etq.az{background:var(--azul);color:#fff}
+.etq.vivo{background:var(--rojo);color:#fff}
+
+/* ---- agenda: filtros a la izquierda y filas a la derecha ---- */
+.agenda{display:grid;grid-template-columns:240px minmax(0,1fr);gap:48px;padding:32px 0 72px;align-items:start}
+.filtros{position:sticky;top:108px;display:flex;flex-direction:column;gap:6px}
+.cat{height:46px;padding:0 12px;border:1px solid var(--ink);background:#fff;color:var(--ink);display:flex;align-items:center;gap:12px;font:700 13px 'Barlow',sans-serif;text-transform:uppercase;letter-spacing:.05em;text-align:left}
+.cat span.n{margin-left:auto;font-size:12px;opacity:.7}
+.cat.on{background:var(--azul);color:#fff;border-color:var(--azul)}
+.fila{display:flex;flex-direction:column;gap:14px;margin-bottom:40px}
+.fila-cab{display:flex;align-items:center;gap:14px}
+.fila-cab h2{font-size:34px}
+.fila-cab .linea{flex:1;height:2px;background:var(--ink)}
+.fila-cab .ver{display:flex;align-items:center;gap:4px;background:none;border:0;color:var(--ink);padding:0}
+.fila-cab .cuad{width:34px;height:34px}
+.tira{display:flex;gap:16px;overflow-x:auto;scroll-behavior:smooth}
+.rejilla{display:grid;grid-template-columns:repeat(auto-fill,minmax(212px,1fr));gap:24px 16px}
+
+/* ---- calendario ---- */
+.cal{display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:56px;padding:36px 0 72px;align-items:start}
+.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.dia{height:78px;border:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font:700 20px 'Barlow',sans-serif;padding:0}
+.dia:hover{outline:2px solid var(--ink);outline-offset:-2px}
+.panel-n{background:var(--ink);color:#fff;padding:24px;display:flex;flex-direction:column;gap:14px;position:sticky;top:108px}
+
+/* ---- pantallas de detalle ---- */
+.det{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:64px;padding:40px 0 80px;align-items:start}
+.det .poster{aspect-ratio:4/5;max-height:660px;width:100%;padding:20px;display:flex;flex-direction:column;justify-content:space-between;position:sticky;top:108px}
+.fila-i{display:flex;gap:14px;align-items:flex-start;padding:14px 0;border-bottom:1px solid var(--suave)}
+.ic{width:40px;height:40px;flex:0 0 40px;background:var(--suave);color:var(--ink);display:flex;align-items:center;justify-content:center}
+.se{flex:0 0 auto;padding:8px 12px;border:1px solid var(--ink);display:flex;flex-direction:column;gap:2px;min-width:80px;background:#fff;color:var(--ink)}
+.se.on{background:var(--ink);color:#fff}
+
+/* ---- listas y tarjetas sueltas ---- */
+.dos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 40px}
+.tres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.item{display:flex;gap:16px;border-bottom:1px solid var(--suave);padding-bottom:16px}
+.item:hover .miniatura{outline:3px solid var(--ink);outline-offset:-3px}
+.miniatura{width:96px;height:128px;flex:0 0 96px;padding:8px}
+.caja{display:flex;align-items:center;gap:14px;border:1px solid var(--ink);padding:14px}
+.sigla{width:48px;height:48px;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;font-size:24px;flex:0 0 48px}
+.fila-d{display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid var(--suave);font-size:16px}
+.sw{width:52px;height:28px;border:0;padding:4px;display:flex;flex:0 0 52px}
+.sw span{width:20px;height:20px;background:#fff}
+.tit-linea{display:flex;align-items:center;gap:12px;margin:0 0 4px}
+.tit-linea h2{font-size:26px}
+.tit-linea .linea{flex:1;height:2px;background:var(--ink)}
+.act{height:38px;padding:0 14px;display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;border:1px solid var(--ink);background:#fff;color:var(--ink)}
+
+/* ---- pantallas con dos mitades: bienvenida, login y registro ---- */
+.mitades{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:calc(100vh - 40px)}
+.oscura{background:var(--ink);color:#fff;display:flex;flex-direction:column;justify-content:flex-end;gap:24px;padding:64px}
+.mosaico{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:1fr}
+.form-lado{display:flex;flex-direction:column;justify-content:center;padding:48px 80px;gap:16px;max-width:640px;width:100%;margin:0 auto}
+.op{flex:1;border:1px solid var(--ink);padding:14px;text-align:left;display:flex;flex-direction:column;gap:4px;font-family:'Barlow',sans-serif}
+
+/* ---- zona del organizador: asistente de 3 pasos ---- */
+.pasos{display:flex;gap:6px;max-width:1280px;margin:0 auto;padding:0 40px}
+.pasos span{flex:1;height:6px;background:#E5E5E5}
+.pasos span.ok{background:var(--azul)}
+.asistente{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;padding:40px 0 72px;align-items:start}
+.rec{width:100%;height:260px;border:0;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+.seg{flex:1;height:40px;border:0;font:700 12px 'Barlow',sans-serif;text-transform:uppercase;letter-spacing:.04em;padding:0 4px}
+.wd{width:44px;height:44px;border:1px solid var(--ink);font:700 15px 'Barlow',sans-serif;padding:0}
+.foto{flex:0 0 92px;height:92px;padding:0;position:relative;border:0}
+.cartel-ia{height:440px;background:var(--ink);position:relative;display:flex;flex-direction:column;justify-content:space-between;padding:24px;color:#fff;overflow:hidden}
+.opc{flex:1;height:40px;border:1px solid var(--ink);background:#fff;color:var(--ink);font:700 12px 'Barlow',sans-serif;text-transform:uppercase;letter-spacing:.05em}
+.stat{flex:1;background:var(--suave);padding:12px 16px;display:flex;flex-direction:column;gap:2px;min-width:110px}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
+.gal .f{aspect-ratio:1;position:relative;padding:8px;display:flex;align-items:flex-end}
+
+/* ---- pantallas más estrechas (tablet): todo pasa a una columna ---- */
+@media (max-width:1000px){
+  .wrap,.pasos{padding:0 20px}
+  .top .wrap{gap:12px}
+  .nav a{padding:0 10px}
+  .nav a span.tx{display:none}
+  .agenda,.cal,.det,.asistente,.mitades,.dos{grid-template-columns:minmax(0,1fr)}
+  .filtros{position:static;flex-direction:row;flex-wrap:wrap}
+  .cat{flex:0 0 auto}
+  .det .poster,.panel-n{position:static}
+  .ph h1{font-size:44px}
+  .tres{grid-template-columns:minmax(0,1fr)}
+  .mosaico{display:none}
+  .form-lado{padding:32px 20px}
+  .oscura{padding:32px 20px}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* =========================================================
+   1. LOGOS (los dos son el mismo wordmark N2 del prototipo móvil)
+   ========================================================= */
+const LOGO_OSCURO = {"vb": "38.2 -91.5 3599.6 891", "ancho": 3599.6, "alto": 891, "dentro": "<path d=\"M38.2 416.5V358.5Q38.2 351.5 42.2 347.5Q46.2 343.5 53.2 343.5H211.2Q218.2 343.5 222.2 347.5Q226.2 351.5 226.2 358.5V418.5Q226.2 434.5 234.2 445Q242.2 455.5 255.2 455.5Q269.2 455.5 277.7 445Q286.2 434.5 286.2 418.5V-76.5Q286.2 -83.5 290.2 -87.5Q294.2 -91.5 301.2 -91.5H459.2Q466.2 -91.5 470.2 -87.5Q474.2 -83.5 474.2 -76.5V416.5Q474.2 475.5 446.7 521Q419.2 566.5 369.7 591.5Q320.2 616.5 255.2 616.5Q191.2 616.5 141.7 591.5Q92.2 566.5 65.2 521Q38.2 475.5 38.2 416.5Z M905.2 69.5H714.2Q708.2 69.5 708.2 75.5V171.5Q708.2 177.5 714.2 177.5H813.2Q820.2 177.5 824.2 181.5Q828.2 185.5 828.2 192.5V323.5Q828.2 330.5 824.2 334.5Q820.2 338.5 813.2 338.5H714.2Q708.2 338.5 708.2 344.5V441.5Q708.2 447.5 714.2 447.5H905.2Q912.2 447.5 916.2 451.5Q920.2 455.5 920.2 462.5V593.5Q920.2 600.5 916.2 604.5Q912.2 608.5 905.2 608.5H535.2Q528.2 608.5 524.2 604.5Q520.2 600.5 520.2 593.5V-76.5Q520.2 -83.5 524.2 -87.5Q528.2 -91.5 535.2 -91.5H905.2Q912.2 -91.5 916.2 -87.5Q920.2 -83.5 920.2 -76.5V54.5Q920.2 61.5 916.2 65.5Q912.2 69.5 905.2 69.5Z M1215.2 595.5 1154.2 344.5Q1152.2 339.5 1150.2 339.5Q1146.2 339.5 1146.2 345.5V593.5Q1146.2 600.5 1142.2 604.5Q1138.2 608.5 1131.2 608.5H973.2Q966.2 608.5 962.2 604.5Q958.2 600.5 958.2 593.5V-76.5Q958.2 -83.5 962.2 -87.5Q966.2 -91.5 973.2 -91.5H1198.2Q1258.2 -91.5 1304.7 -63Q1351.2 -34.5 1377.2 16Q1403.2 66.5 1403.2 131.5Q1403.2 186.5 1384.2 230Q1365.2 273.5 1329.2 300.5Q1325.2 303.5 1326.2 308.5L1407.2 591.5Q1408.2 593.5 1408.2 596.5Q1408.2 608.5 1394.2 608.5H1231.2Q1218.2 608.5 1215.2 595.5ZM1152.2 69.5Q1146.2 69.5 1146.2 75.5V190.5Q1146.2 196.5 1152.2 196.5H1165.2Q1187.2 196.5 1201.2 180Q1215.2 163.5 1215.2 133.5Q1215.2 102.5 1201.7 86Q1188.2 69.5 1165.2 69.5Z M1827.2 69.5H1636.2Q1630.2 69.5 1630.2 75.5V171.5Q1630.2 177.5 1636.2 177.5H1735.2Q1742.2 177.5 1746.2 181.5Q1750.2 185.5 1750.2 192.5V323.5Q1750.2 330.5 1746.2 334.5Q1742.2 338.5 1735.2 338.5H1636.2Q1630.2 338.5 1630.2 344.5V441.5Q1630.2 447.5 1636.2 447.5H1827.2Q1834.2 447.5 1838.2 451.5Q1842.2 455.5 1842.2 462.5V593.5Q1842.2 600.5 1838.2 604.5Q1834.2 608.5 1827.2 608.5H1457.2Q1450.2 608.5 1446.2 604.5Q1442.2 600.5 1442.2 593.5V-76.5Q1442.2 -83.5 1446.2 -87.5Q1450.2 -91.5 1457.2 -91.5H1827.2Q1834.2 -91.5 1838.2 -87.5Q1842.2 -83.5 1842.2 -76.5V54.5Q1842.2 61.5 1838.2 65.5Q1834.2 69.5 1827.2 69.5Z\" fill=\"#141414\"/><path d=\"M1866.2 594.5L1866.3 595.5L1866.4 596.4L1866.5 597.3L1866.7 598.1L1866.9 599L1867.2 599.8L1867.5 600.5L1867.8 601.3L1868.2 602L1868.7 602.7L1869.1 603.3L1869.6 603.9L1870.2 604.5L1870.8 605.1L1871.4 605.6L1872 606L1872.7 606.5L1873.4 606.9L1874.2 607.2L1874.9 607.5L1875.7 607.8L1876.6 608L1877.4 608.2L1878.3 608.3L1879.2 608.4L1880 608.5L2249.4 -91.5L2249.2 -91.5L1881.2 -91.5L1880.2 -91.5L1879.2 -91.4L1878.3 -91.3L1877.4 -91.2L1876.6 -91L1875.7 -90.8L1874.9 -90.5L1874.2 -90.2L1873.4 -89.8L1872.7 -89.4L1872 -89L1871.4 -88.5L1870.8 -88L1870.2 -87.5L1869.6 -86.9L1869.1 -86.3L1868.7 -85.6L1868.2 -85L1867.8 -84.2L1867.5 -83.5L1867.2 -82.7L1866.9 -81.9L1866.7 -81.1L1866.5 -80.2L1866.4 -79.3L1866.3 -78.4L1866.2 -77.5L1866.2 -76.5L1866.2 54.5L1866.2 55.5L1866.3 56.5L1866.4 57.4L1866.5 58.3L1866.7 59.1L1866.9 60L1867.2 60.8L1867.5 61.5L1867.8 62.3L1868.2 63L1868.7 63.7L1869.1 64.3L1869.6 64.9L1870.2 65.5L1870.8 66.1L1871.4 66.6L1872 67L1872.7 67.5L1873.4 67.9L1874.2 68.2L1874.9 68.5L1875.7 68.8L1876.6 69L1877.4 69.2L1878.3 69.3L1879.2 69.4L1880.2 69.5L1881.2 69.5L2058.2 69.5L2059.1 69.5L2060 69.7L2060.7 69.8L2061.4 70.1L2061.9 70.4L2062.3 70.8L2062.7 71.3L2062.9 71.8L2063.1 72.4L2063.1 73.1L2063 73.8L2062.8 74.7L2062.6 75.5L2062.2 76.5L1871.2 438.5L1870.5 439.9L1869.9 441.4L1869.3 442.8L1868.7 444.1L1868.3 445.5L1867.8 446.9L1867.4 448.3L1867.1 449.6L1866.8 451L1866.6 452.3L1866.4 453.6L1866.3 454.9L1866.2 456.2L1866.2 457.5L1866.2 593.5Z\" fill=\"#F26A1B\"/><path d=\"M1819.8 791.5L1820.8 791.5L2188.8 791.5L2189.8 791.5L2190.8 791.4L2191.7 791.3L2192.6 791.2L2193.4 791L2194.3 790.8L2195.1 790.5L2195.8 790.2L2196.6 789.8L2197.3 789.4L2198 789L2198.6 788.5L2199.2 788L2199.8 787.5L2200.4 786.9L2200.9 786.3L2201.3 785.6L2201.8 785L2202.2 784.2L2202.5 783.5L2202.8 782.7L2203.1 781.9L2203.3 781.1L2203.5 780.2L2203.6 779.3L2203.7 778.4L2203.8 777.5L2203.8 776.5L2203.8 645.5L2203.8 644.5L2203.7 643.5L2203.6 642.6L2203.5 641.7L2203.3 640.9L2203.1 640L2202.8 639.2L2202.5 638.5L2202.2 637.7L2201.8 637L2201.3 636.3L2200.9 635.7L2200.4 635.1L2199.8 634.5L2199.2 633.9L2198.6 633.4L2198 633L2197.3 632.5L2196.6 632.1L2195.8 631.8L2195.1 631.5L2194.3 631.2L2193.4 631L2192.6 630.8L2191.7 630.7L2190.8 630.6L2189.8 630.5L2188.8 630.5L2009.8 630.5L2008.9 630.5L2008 630.3L2007.3 630.2L2006.6 629.9L2006.1 629.6L2005.7 629.2L2005.3 628.7L2005.1 628.2L2004.9 627.6L2004.9 626.9L2005 626.2L2005.2 625.3L2005.4 624.5L2005.8 623.5L2198.8 261.5L2199.5 260.1L2200.1 258.6L2200.7 257.2L2201.3 255.9L2201.7 254.5L2202.2 253.1L2202.6 251.7L2202.9 250.4L2203.2 249L2203.4 247.7L2203.6 246.4L2203.7 245.1L2203.8 243.8L2203.8 242.5L2203.8 106.5L2203.8 105.5L2203.7 104.5L2203.6 103.6L2203.5 102.7L2203.3 101.9L2203.1 101L2202.8 100.2L2202.5 99.5L2202.2 98.7L2201.8 98L2201.3 97.3L2200.9 96.7L2200.4 96.1L2199.8 95.5L2199.2 94.9L2198.6 94.4L2198 94L2197.3 93.5L2196.6 93.1L2195.8 92.8L2195.1 92.5L2194.3 92.2L2193.4 92L2192.6 91.8L2191.7 91.7L2190.8 91.6L2189.8 91.5L2189 91.5L1819.6 791.5Z\" fill=\"#F26A1B\"/><path d=\"M2231.8 585.5V297.5Q2231.8 199.5 2292.3 141.5Q2352.8 83.5 2453.8 83.5Q2554.8 83.5 2615.3 141.5Q2675.8 199.5 2675.8 297.5V585.5Q2675.8 683.5 2615.3 741.5Q2554.8 799.5 2453.8 799.5Q2352.8 799.5 2292.3 741.5Q2231.8 683.5 2231.8 585.5ZM2487.8 593.5V289.5Q2487.8 268.5 2478.8 256.5Q2469.8 244.5 2453.8 244.5Q2437.8 244.5 2428.8 256.5Q2419.8 268.5 2419.8 289.5V593.5Q2419.8 614.5 2428.8 626.5Q2437.8 638.5 2453.8 638.5Q2469.8 638.5 2478.8 626.5Q2487.8 614.5 2487.8 593.5Z M3020.8 91.5H3176.8Q3183.8 91.5 3187.8 95.5Q3191.8 99.5 3191.8 106.5V776.5Q3191.8 783.5 3187.8 787.5Q3183.8 791.5 3176.8 791.5H2998.8Q2985.8 791.5 2982.8 778.5L2906.8 475.5Q2905.8 472.5 2902.8 472.5Q2899.8 472.5 2899.8 476.5L2901.8 776.5Q2901.8 783.5 2897.8 787.5Q2893.8 791.5 2886.8 791.5H2730.8Q2723.8 791.5 2719.8 787.5Q2715.8 783.5 2715.8 776.5V106.5Q2715.8 99.5 2719.8 95.5Q2723.8 91.5 2730.8 91.5H2906.8Q2919.8 91.5 2922.8 104.5L2999.8 408.5Q3000.8 412.5 3003.8 412.5Q3006.8 412.5 3006.8 408.5L3005.8 106.5Q3005.8 99.5 3009.8 95.5Q3013.8 91.5 3020.8 91.5Z M3622.8 252.5H3431.8Q3425.8 252.5 3425.8 258.5V354.5Q3425.8 360.5 3431.8 360.5H3530.8Q3537.8 360.5 3541.8 364.5Q3545.8 368.5 3545.8 375.5V506.5Q3545.8 513.5 3541.8 517.5Q3537.8 521.5 3530.8 521.5H3431.8Q3425.8 521.5 3425.8 527.5V624.5Q3425.8 630.5 3431.8 630.5H3622.8Q3629.8 630.5 3633.8 634.5Q3637.8 638.5 3637.8 645.5V776.5Q3637.8 783.5 3633.8 787.5Q3629.8 791.5 3622.8 791.5H3252.8Q3245.8 791.5 3241.8 787.5Q3237.8 783.5 3237.8 776.5V106.5Q3237.8 99.5 3241.8 95.5Q3245.8 91.5 3252.8 91.5H3622.8Q3629.8 91.5 3633.8 95.5Q3637.8 99.5 3637.8 106.5V237.5Q3637.8 244.5 3633.8 248.5Q3629.8 252.5 3622.8 252.5Z\" fill=\"#141414\"/>"};
+const LOGO_CLARO = {"vb": "46.1 -87.3 3583.7 882.6", "ancho": 3583.7, "alto": 882.6, "dentro": "<path d=\"M46.1 420.7V362.7Q46.1 355.7 50.1 351.7Q54.1 347.7 61.1 347.7H219.1Q226.1 347.7 230.1 351.7Q234.1 355.7 234.1 362.7V422.7Q234.1 438.7 242.1 449.2Q250.1 459.7 263.1 459.7Q277.1 459.7 285.6 449.2Q294.1 438.7 294.1 422.7V-72.3Q294.1 -79.3 298.1 -83.3Q302.1 -87.3 309.1 -87.3H467.1Q474.1 -87.3 478.1 -83.3Q482.1 -79.3 482.1 -72.3V420.7Q482.1 479.7 454.6 525.2Q427.1 570.7 377.6 595.7Q328.1 620.7 263.1 620.7Q199.1 620.7 149.6 595.7Q100.1 570.7 73.1 525.2Q46.1 479.7 46.1 420.7Z M913.1 73.7H722.1Q716.1 73.7 716.1 79.7V175.7Q716.1 181.7 722.1 181.7H821.1Q828.1 181.7 832.1 185.7Q836.1 189.7 836.1 196.7V327.7Q836.1 334.7 832.1 338.7Q828.1 342.7 821.1 342.7H722.1Q716.1 342.7 716.1 348.7V445.7Q716.1 451.7 722.1 451.7H913.1Q920.1 451.7 924.1 455.7Q928.1 459.7 928.1 466.7V597.7Q928.1 604.7 924.1 608.7Q920.1 612.7 913.1 612.7H543.1Q536.1 612.7 532.1 608.7Q528.1 604.7 528.1 597.7V-72.3Q528.1 -79.3 532.1 -83.3Q536.1 -87.3 543.1 -87.3H913.1Q920.1 -87.3 924.1 -83.3Q928.1 -79.3 928.1 -72.3V58.7Q928.1 65.7 924.1 69.7Q920.1 73.7 913.1 73.7Z M1223.1 599.7 1162.1 348.7Q1160.1 343.7 1158.1 343.7Q1154.1 343.7 1154.1 349.7V597.7Q1154.1 604.7 1150.1 608.7Q1146.1 612.7 1139.1 612.7H981.1Q974.1 612.7 970.1 608.7Q966.1 604.7 966.1 597.7V-72.3Q966.1 -79.3 970.1 -83.3Q974.1 -87.3 981.1 -87.3H1206.1Q1266.1 -87.3 1312.6 -58.8Q1359.1 -30.3 1385.1 20.2Q1411.1 70.7 1411.1 135.7Q1411.1 190.7 1392.1 234.2Q1373.1 277.7 1337.1 304.7Q1333.1 307.7 1334.1 312.7L1415.1 595.7Q1416.1 597.7 1416.1 600.7Q1416.1 612.7 1402.1 612.7H1239.1Q1226.1 612.7 1223.1 599.7ZM1160.1 73.7Q1154.1 73.7 1154.1 79.7V194.7Q1154.1 200.7 1160.1 200.7H1173.1Q1195.1 200.7 1209.1 184.2Q1223.1 167.7 1223.1 137.7Q1223.1 106.7 1209.6 90.2Q1196.1 73.7 1173.1 73.7Z M1835.1 73.7H1644.1Q1638.1 73.7 1638.1 79.7V175.7Q1638.1 181.7 1644.1 181.7H1743.1Q1750.1 181.7 1754.1 185.7Q1758.1 189.7 1758.1 196.7V327.7Q1758.1 334.7 1754.1 338.7Q1750.1 342.7 1743.1 342.7H1644.1Q1638.1 342.7 1638.1 348.7V445.7Q1638.1 451.7 1644.1 451.7H1835.1Q1842.1 451.7 1846.1 455.7Q1850.1 459.7 1850.1 466.7V597.7Q1850.1 604.7 1846.1 608.7Q1842.1 612.7 1835.1 612.7H1465.1Q1458.1 612.7 1454.1 608.7Q1450.1 604.7 1450.1 597.7V-72.3Q1450.1 -79.3 1454.1 -83.3Q1458.1 -87.3 1465.1 -87.3H1835.1Q1842.1 -87.3 1846.1 -83.3Q1850.1 -79.3 1850.1 -72.3V58.7Q1850.1 65.7 1846.1 69.7Q1842.1 73.7 1835.1 73.7Z\" fill=\"#FFFFFF\"/><path d=\"M1874.2 598.7L1874.2 599.7L1874.3 600.6L1874.5 601.5L1874.7 602.3L1874.9 603.2L1875.1 604L1875.5 604.7L1875.8 605.5L1876.2 606.2L1876.6 606.9L1877.1 607.5L1877.6 608.1L1878.1 608.7L1878.7 609.3L1879.4 609.8L1880 610.2L1880.7 610.7L1881.4 611.1L1882.1 611.4L1882.9 611.7L1883.7 612L1884.5 612.2L1885.4 612.4L1886.3 612.5L1887.2 612.6L1888 612.7L2257.3 -87.3L2257.1 -87.3L1889.1 -87.3L1888.2 -87.3L1887.2 -87.2L1886.3 -87.1L1885.4 -87L1884.5 -86.8L1883.7 -86.6L1882.9 -86.3L1882.1 -86L1881.4 -85.6L1880.7 -85.2L1880 -84.8L1879.4 -84.3L1878.7 -83.8L1878.1 -83.3L1877.6 -82.7L1877.1 -82.1L1876.6 -81.4L1876.2 -80.8L1875.8 -80L1875.5 -79.3L1875.1 -78.5L1874.9 -77.7L1874.7 -76.9L1874.5 -76L1874.3 -75.1L1874.2 -74.2L1874.2 -73.3L1874.1 -72.3L1874.1 58.7L1874.2 59.7L1874.2 60.7L1874.3 61.6L1874.5 62.5L1874.7 63.3L1874.9 64.2L1875.1 65L1875.5 65.7L1875.8 66.5L1876.2 67.2L1876.6 67.9L1877.1 68.5L1877.6 69.1L1878.1 69.7L1878.7 70.3L1879.4 70.8L1880 71.2L1880.7 71.7L1881.4 72.1L1882.1 72.4L1882.9 72.7L1883.7 73L1884.5 73.2L1885.4 73.4L1886.3 73.5L1887.2 73.6L1888.2 73.7L1889.1 73.7L2066.1 73.7L2067.1 73.7L2067.9 73.9L2068.7 74L2069.3 74.3L2069.9 74.6L2070.3 75L2070.6 75.5L2070.9 76L2071 76.6L2071 77.3L2071 78L2070.8 78.9L2070.5 79.7L2070.1 80.7L1879.1 442.7L1878.5 444.1L1877.8 445.6L1877.2 447L1876.7 448.3L1876.2 449.7L1875.8 451.1L1875.4 452.5L1875.1 453.8L1874.8 455.2L1874.6 456.5L1874.4 457.8L1874.2 459.1L1874.2 460.4L1874.1 461.7L1874.1 597.7Z\" fill=\"#F26A1B\"/><path d=\"M1811.9 787.3L1812.9 787.3L2180.9 787.3L2181.8 787.3L2182.8 787.2L2183.7 787.1L2184.6 787L2185.5 786.8L2186.3 786.6L2187.1 786.3L2187.9 786L2188.6 785.6L2189.3 785.2L2190 784.8L2190.6 784.3L2191.3 783.8L2191.9 783.3L2192.4 782.7L2192.9 782.1L2193.4 781.4L2193.8 780.8L2194.2 780L2194.5 779.3L2194.9 778.5L2195.1 777.7L2195.3 776.9L2195.5 776L2195.7 775.1L2195.8 774.2L2195.8 773.3L2195.9 772.3L2195.9 641.3L2195.8 640.3L2195.8 639.3L2195.7 638.4L2195.5 637.5L2195.3 636.7L2195.1 635.8L2194.9 635L2194.5 634.3L2194.2 633.5L2193.8 632.8L2193.4 632.1L2192.9 631.5L2192.4 630.9L2191.9 630.3L2191.3 629.7L2190.6 629.2L2190 628.8L2189.3 628.3L2188.6 627.9L2187.9 627.6L2187.1 627.3L2186.3 627L2185.5 626.8L2184.6 626.6L2183.7 626.5L2182.8 626.4L2181.8 626.3L2180.9 626.3L2001.9 626.3L2000.9 626.3L2000.1 626.1L1999.3 626L1998.7 625.7L1998.1 625.4L1997.7 625L1997.4 624.5L1997.1 624L1997 623.4L1997 622.7L1997 622L1997.2 621.1L1997.5 620.3L1997.9 619.3L2190.9 257.3L2191.5 255.9L2192.2 254.4L2192.8 253L2193.3 251.7L2193.8 250.3L2194.2 248.9L2194.6 247.5L2194.9 246.2L2195.2 244.8L2195.4 243.5L2195.6 242.2L2195.8 240.9L2195.8 239.6L2195.9 238.3L2195.9 102.3L2195.8 101.3L2195.8 100.3L2195.7 99.4L2195.5 98.5L2195.3 97.7L2195.1 96.8L2194.9 96L2194.5 95.3L2194.2 94.5L2193.8 93.8L2193.4 93.1L2192.9 92.5L2192.4 91.9L2191.9 91.3L2191.3 90.7L2190.6 90.2L2190 89.8L2189.3 89.3L2188.6 88.9L2187.9 88.6L2187.1 88.3L2186.3 88L2185.5 87.8L2184.6 87.6L2183.7 87.5L2182.8 87.4L2181.8 87.3L2181 87.3L1811.7 787.3Z\" fill=\"#F26A1B\"/><path d=\"M2223.9 581.3V293.3Q2223.9 195.3 2284.4 137.3Q2344.9 79.3 2445.9 79.3Q2546.9 79.3 2607.4 137.3Q2667.9 195.3 2667.9 293.3V581.3Q2667.9 679.3 2607.4 737.3Q2546.9 795.3 2445.9 795.3Q2344.9 795.3 2284.4 737.3Q2223.9 679.3 2223.9 581.3ZM2479.9 589.3V285.3Q2479.9 264.3 2470.9 252.3Q2461.9 240.3 2445.9 240.3Q2429.9 240.3 2420.9 252.3Q2411.9 264.3 2411.9 285.3V589.3Q2411.9 610.3 2420.9 622.3Q2429.9 634.3 2445.9 634.3Q2461.9 634.3 2470.9 622.3Q2479.9 610.3 2479.9 589.3Z M3012.9 87.3H3168.9Q3175.9 87.3 3179.9 91.3Q3183.9 95.3 3183.9 102.3V772.3Q3183.9 779.3 3179.9 783.3Q3175.9 787.3 3168.9 787.3H2990.9Q2977.9 787.3 2974.9 774.3L2898.9 471.3Q2897.9 468.3 2894.9 468.3Q2891.9 468.3 2891.9 472.3L2893.9 772.3Q2893.9 779.3 2889.9 783.3Q2885.9 787.3 2878.9 787.3H2722.9Q2715.9 787.3 2711.9 783.3Q2707.9 779.3 2707.9 772.3V102.3Q2707.9 95.3 2711.9 91.3Q2715.9 87.3 2722.9 87.3H2898.9Q2911.9 87.3 2914.9 100.3L2991.9 404.3Q2992.9 408.3 2995.9 408.3Q2998.9 408.3 2998.9 404.3L2997.9 102.3Q2997.9 95.3 3001.9 91.3Q3005.9 87.3 3012.9 87.3Z M3614.9 248.3H3423.9Q3417.9 248.3 3417.9 254.3V350.3Q3417.9 356.3 3423.9 356.3H3522.9Q3529.9 356.3 3533.9 360.3Q3537.9 364.3 3537.9 371.3V502.3Q3537.9 509.3 3533.9 513.3Q3529.9 517.3 3522.9 517.3H3423.9Q3417.9 517.3 3417.9 523.3V620.3Q3417.9 626.3 3423.9 626.3H3614.9Q3621.9 626.3 3625.9 630.3Q3629.9 634.3 3629.9 641.3V772.3Q3629.9 779.3 3625.9 783.3Q3621.9 787.3 3614.9 787.3H3244.9Q3237.9 787.3 3233.9 783.3Q3229.9 779.3 3229.9 772.3V102.3Q3229.9 95.3 3233.9 91.3Q3237.9 87.3 3244.9 87.3H3614.9Q3621.9 87.3 3625.9 91.3Q3629.9 95.3 3629.9 102.3V233.3Q3629.9 240.3 3625.9 244.3Q3621.9 248.3 3614.9 248.3Z\" fill=\"#FFFFFF\"/>"};
+// pinta el logo con el ancho que le pase; el alto sale solo por la proporción
+function logo(ancho, claro){
+  const L = claro ? LOGO_CLARO : LOGO_OSCURO;
+  const alto = Math.round(ancho * L.alto / L.ancho);
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${L.vb}" width="${ancho}" height="${alto}" style="display:block" role="img" aria-label="JereZone">${L.dentro}</svg>`;
+}
+
+/* =========================================================
+   2. ICONOS (los mismos dibujos del prototipo móvil)
+   ========================================================= */
+const ICONOS = {
+  calendario: '<rect width="18" height="18" x="3" y="4"></rect><path d="M16 2v4M8 2v4M3 10h18"></path>',
+  guardar: '<path d="M19 21l-7-4-7 4V3h14z"></path>',
+  usuario: '<circle cx="12" cy="8" r="4"></circle><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"></path>',
+  lista: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"></path>',
+  mas: '<path d="M12 5v14M5 12h14"></path>',
+  buscar: '<circle cx="11" cy="11" r="7"></circle><path d="m21 21-4.3-4.3"></path>',
+  volver: '<path d="M19 12H5M11 18l-6-6 6-6"></path>',
+  flecha: '<path d="M5 12h14M13 6l6 6-6 6"></path>',
+  reloj: '<circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path>',
+  izq: '<path d="m15 18-6-6 6-6"></path>',
+  der: '<path d="m9 18 6-6-6-6"></path>',
+  lugar: '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path><circle cx="12" cy="10" r="3"></circle>',
+  precio: '<path d="M4 10h12M4 14h9M19 6a7.7 7.7 0 0 0-5.2-2A7.9 7.9 0 0 0 6 12c0 4.4 3.5 8 7.8 8 2 0 3.8-.8 5.2-2"></path>',
+  repetir: '<path d="m17 2 4 4-4 4M3 11v-1a4 4 0 0 1 4-4h14M7 22l-4-4 4-4M21 13v1a4 4 0 0 1-4 4H3"></path>',
+  externo: '<path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>',
+  micro: '<rect x="9" y="2" width="6" height="12"></rect><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"></path>',
+  ia: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2 2M16 16l2 2M6 18l2-2M16 8l2-2"></path>',
+  ok: '<path d="M20 6 9 17l-5-5"></path>',
+  cerrar: '<path d="M18 6 6 18M6 6l12 12"></path>',
+  editar: '<path d="M12 20h9M16.5 3.5a2.1 2.1 0 1 1 3 3L7 19l-4 1 1-4Z"></path>',
+  grupo: '<circle cx="9" cy="8" r="3"></circle><circle cx="16" cy="9" r="2.5"></circle><path d="M3 20v-1a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5v1M15 14h1a5 5 0 0 1 5 5v1"></path>',
+  // iconos de las categorías
+  todas: '<rect width="7" height="7" x="3" y="3"></rect><rect width="7" height="7" x="14" y="3"></rect><rect width="7" height="7" x="14" y="14"></rect><rect width="7" height="7" x="3" y="14"></rect>',
+  zambomba: '<path d="m2 2 8 8M22 2l-8 8"></path><ellipse cx="12" cy="9" rx="10" ry="5"></ellipse><path d="M7 13.4v7.9M12 14v8M17 13.4v7.9M2 9v8a10 5 0 0 0 20 0V9"></path>',
+  flamenco: '<path d="m11.9 12.1 4.5-4.5M20.1 2.3a1 1 0 0 0-1.4 0l-1.1 1.1a1 1 0 0 0 0 1.4l2 2a1 1 0 0 0 1.4 0l1.1-1.1a1 1 0 0 0 0-1.4zM6 16l2 2"></path><path d="M8.2 9.9C8.7 8.8 9.8 8 11 8c2.8 0 5 2.2 5 5 0 1.2-.8 2.3-1.8 2.8l-.9.4A2 2 0 0 0 12 18a4 4 0 0 1-4 4c-3.3 0-6-2.7-6-6a4 4 0 0 1 4-4 2 2 0 0 0 1.8-1.2z"></path>',
+  caballos: '<path d="M5 3v9a7 7 0 0 0 14 0V3M3 3h4M17 3h4M8 8v1M16 8v1M9.5 15.5v1M14.5 15.5v1"></path>',
+  musica: '<path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle>',
+  teatro: '<path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2ZM13 5v2M13 17v2M13 11v2"></path>',
+  infantil: '<circle cx="12" cy="12" r="10"></circle><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"></path>',
+  vino: '<path d="M8 22h8M7 10h10M12 15v7M12 15a5 5 0 0 0 5-5c0-2-.5-4-2-8H9c-1.5 4-2 6-2 8a5 5 0 0 0 5 5Z"></path>'
+};
+// estos iconos llevan las puntas cuadradas, igual que en el móvil
+const CUADRADOS = ['calendario','guardar','usuario','lista','mas','volver','caballos'];
+function ic(nombre, tam = 20, grosor = 2, relleno = 'none'){
+  const punta = CUADRADOS.includes(nombre) ? ' stroke-linecap="square"' : '';
+  return `<svg width="${tam}" height="${tam}" viewBox="0 0 24 24" fill="${relleno}" stroke="currentColor" stroke-width="${grosor}"${punta} aria-hidden="true">${ICONOS[nombre]}</svg>`;
+}
+
+/* =========================================================
+   3. DATOS DE EJEMPLO (los mismos eventos del prototipo móvil)
+   ========================================================= */
+const COLORES = ['#B5432F', '#C9A66B', '#6E1F2F', '#3A3A3A'];
+let contadorColor = 0;
+// crea un evento y le va asignando los colores en orden, como en el móvil
+const ev = (t, h, l, of, vivo) => ({ t, h, l, of, vivo, bg: COLORES[contadorColor++ % 4] });
+
+const FILAS = [
+  { id: 'zambomba', nombre: 'Zambombas', cuantos: 64, evs: [ev('Zambomba de la Peña Los Compadres', '12:00', 'Peña Los Compadres', false, true), ev('Zambomba en el tabanco', '13:30', 'Tabanco La Solera', false, false), ev('Zambomba flamenca de Santiago', '17:00', 'Plaza de Santiago', true, false), ev('Zambomba infantil', '18:00', 'Plaza Belén', true, false), ev('Zambomba de la bodega', '19:30', 'Bodega San Ginés', false, false), ev('Zambomba del barrio de San Miguel', '21:00', 'Plaza de San Miguel', false, false)] },
+  { id: 'flamenco', nombre: 'Flamenco', cuantos: 12, evs: [ev('Cante en la peña', '13:00', 'Peña Tío José de Paula', false, false), ev('Gran Gala Flamenca de Navidad', '20:30', 'Teatro Villamarta', true, false), ev('Noche de bulerías', '22:00', 'Tabanco El Pasaje', false, false)] },
+  { id: 'caballos', nombre: 'Caballos', cuantos: 3, evs: [ev('Exhibición de enganches', '11:00', 'Recinto González Hontoria', true, true), ev('Cómo bailan los caballos andaluces', '12:00', 'Real Escuela Andaluza', true, false), ev('Concurso de doma vaquera', '16:30', 'Yeguada de la Cartuja', false, false)] },
+  { id: 'musica', nombre: 'Música', cuantos: 9, evs: [ev('Concierto de Navidad de la Banda Municipal', '12:30', 'Plaza del Arenal', true, false), ev('Jazz en la bodega', '21:00', 'Bodega San Ginés', false, false), ev('Rock en directo', '22:30', 'Sala Paúl', false, false)] },
+  { id: 'teatro', nombre: 'Teatro', cuantos: 2, evs: [ev('El médico a palos', '19:00', 'Sala Compañía', true, false), ev('Impro en el bar', '22:00', 'La Guarida del Ángel', false, false)] },
+  { id: 'infantil', nombre: 'Infantil', cuantos: 5, evs: [ev('Cuentacuentos navideño', '17:30', 'Biblioteca Municipal', true, false), ev('Taller de belenes', '18:00', 'Peña Los Compadres', false, false), ev('Títeres en la plaza', '18:30', 'Plaza de la Asunción', true, false)] },
+  { id: 'vino', nombre: 'Vino y gastronomía', cuantos: 4, evs: [ev('Cata de vinos de Jerez', '19:00', 'Bodega San Ginés', false, false), ev('Ruta de tabancos', '20:00', 'Centro histórico', true, false)] }
+];
+const CATEGORIAS = [{ id: 'todas', n: 'Todas' }, ...FILAS.map(f => ({ id: f.id, n: f.nombre }))];
+const DIAS_AGENDA = {
+  'Hoy': ['Desde ahora · 11:30', 'Martes 1 dic'],
+  'Mañana': ['Desde las 00:00', 'Miércoles 2 dic'],
+  'Finde': ['Sábado y domingo', '5 y 6 dic'],
+  '7 días': ['Próximos 7 días', '1 al 7 dic']
+};
+const SEMANA = ['martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo', 'lunes']; // 1 dic 2026 cae en martes
+const GUARDADOS = [
+  { t: 'Gran Gala Flamenca de Navidad', h: '20:30', f: 'Sáb 19 dic', l: 'Teatro Villamarta', cat: 'Flamenco · Oficial', bg: '#B5432F', ir: 'DetalleOficial' },
+  { t: 'Zambomba en el tabanco', h: '20:30', f: 'Vie y sáb hasta el 2 ene', l: 'Tabanco La Solera', cat: 'Zambombas', bg: '#6E1F2F', ir: 'DetalleOrganizador' },
+  { t: 'Cómo bailan los caballos andaluces', h: '12:00', f: 'Jue 3 dic', l: 'Real Escuela Andaluza', cat: 'Caballos · Oficial', bg: '#C9A66B', ir: 'DetalleOficial' },
+  { t: 'Cata de vinos de Jerez', h: '19:00', f: 'Vie 4 dic', l: 'Bodega San Ginés', cat: 'Vino y gastronomía', bg: '#141414', ir: 'DetalleOrganizador' }
+];
+const SIGUIENDO = [
+  { ini: 'LS', n: 'Tabanco La Solera', tipo: 'Tabanco · 12 eventos' },
+  { ini: 'PC', n: 'Peña Los Compadres', tipo: 'Peña flamenca · 8 eventos' },
+  { ini: 'SG', n: 'Bodega San Ginés', tipo: 'Bodega · 5 eventos' }
+];
+const MIS_PROXIMOS = [
+  { t: 'Zambomba en el tabanco', f: 'Sáb 12 dic · 20:30', rep: 'Vie y sáb · hasta 2 ene', vistas: '1.240 visitas · 86 guardados', bg: '#6E1F2F' },
+  { t: 'Cata de vinos de Jerez', f: 'Vie 4 dic · 19:00', rep: '', vistas: '410 visitas · 22 guardados', bg: '#B5432F' },
+  { t: 'Cante los jueves', f: 'Jue 3 dic · 22:00', rep: 'Cada jueves · hasta 26 feb', vistas: '530 visitas · 31 guardados', bg: '#C9A66B' }
+];
+const MIS_PASADOS = [
+  { t: 'Noche de bulerías', f: 'Sáb 21 nov · 22:00', rep: '', vistas: '980 visitas · 54 guardados', bg: '#141414' }
+];
+const FECHAS_REP = [['Sáb', '12 dic'], ['Vie', '18 dic'], ['Sáb', '19 dic'], ['Vie', '25 dic'], ['Sáb', '26 dic'], ['Vie', '1 ene'], ['Sáb', '2 ene']];
+const INTERESES = ['Zambombas', 'Flamenco', 'Caballos', 'Música', 'Teatro', 'Infantil', 'Vino y gastronomía'];
+const AVISOS = [['Organizadores que sigo', 'Cuando publican un evento nuevo'], ['Eventos guardados', 'Un día antes de que empiecen'], ['Mis intereses', 'Resumen semanal los lunes']];
+const LETRAS_SEMANA = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
+const NOMBRES_SEMANA = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábados', 'domingos'];
+const FOTOS_CARTEL = ['Foto del grupo en la barra', 'Foto de la fachada', 'Foto de la zambomba del año pasado', 'Foto de los músicos'];
+const COLORES_FOTOS = ['#6E1F2F', '#C9A66B', '#B5432F', '#141414', '#C9A66B', '#6E1F2F'];
+const NOMBRES_FOTOS = ['El grupo en la barra', 'La fachada', 'Zambomba 2025', 'Los músicos', 'Nueva foto', 'Nueva foto'];
+
+// títulos de cada pantalla (los mismos del selector del prototipo móvil)
+const TITULOS = {
+  Bienvenida: '01 · Bienvenida', Main: '02 · Agenda', Calendario: '03 · Calendario',
+  DetalleOficial: '04 · Detalle evento oficial', DetalleOrganizador: '05 · Detalle evento de organizador',
+  Guardados: '06 · Guardados', PerfilUsuario: '07 · Mi perfil (usuario)', Login: '08 · Iniciar sesión',
+  Registro: '09 · Registro', MisEventos: '10 · Mis eventos', NuevoEvento: '11 · Nuevo evento: cuéntalo (IA)',
+  RevisarDatos: '12 · Revisar datos y repetición', Cartel: '13 · Cartel con fotos del grupo',
+  Publicado: '14 · Evento publicado', PerfilOrganizador: '15 · Mi perfil (organizador) y fotos'
+};
+// qué botón de la barra se queda marcado en azul en cada pantalla
+const NAV_ACTIVO = {
+  Main: 'agenda', Calendario: 'agenda', DetalleOficial: 'agenda', DetalleOrganizador: 'agenda',
+  Guardados: 'guardados', PerfilUsuario: 'perfil', PerfilOrganizador: 'perfil',
+  MisEventos: 'mis', Publicado: 'mis', NuevoEvento: 'nuevo', RevisarDatos: 'nuevo', Cartel: 'nuevo'
+};
+
+/* =========================================================
+   4. ESTADO (todo lo que cambia al pulsar cosas)
+   ========================================================= */
+const S = {
+  pantalla: 'Bienvenida',
+  sesion: null,            // null = sin cuenta, 'usuario' o 'org'
+  admin: false,            // casilla del prototipo para ver el botón de borrar
+  cat: 'todas', dia: 'Hoy',
+  calDia: 1,
+  guardado: false,         // evento oficial guardado
+  tabGuardados: 'ev',
+  siguiendo: false,        // botón Seguir del organizador
+  intereses: ['Flamenco', 'Caballos', 'Zambombas'],
+  avisos: [true, true, false],
+  regOrg: true,            // en el registro: organizador o usuario
+  tabMis: 'p',
+  grabando: false,
+  freq: 'semana', diasSem: [4, 5],
+  fotosSel: [0, 2],        // fotos marcadas para el cartel
+  fotosPerfil: [0, 1, 2, 3]  // fotos del perfil del organizador (índices en NOMBRES_FOTOS)
+};
+
+/* =========================================================
+   5. PIEZAS QUE SE REPITEN EN VARIAS PANTALLAS
+   ========================================================= */
+// barra de navegación de arriba: cambia según haya sesión de organizador o no
+function barraNav(){
+  const activo = NAV_ACTIVO[S.pantalla];
+  const org = S.sesion === 'org';
+  const enlace = (id, ir, icono, texto) => `<a href="#${ir}" data-go="${ir}" class="${activo === id ? 'on' : ''}">${icono}<span class="tx">${texto}</span></a>`;
+  const nav = org
+    ? enlace('agenda', 'Main', ic('calendario', 20), 'Agenda') +
+      enlace('mis', 'MisEventos', ic('lista', 20), 'Mis eventos') +
+      enlace('nuevo', 'NuevoEvento', `<span class="mas">${ic('mas', 18, 3)}</span>`, 'Nuevo') +
+      enlace('perfil', 'PerfilOrganizador', ic('usuario', 20), 'Perfil')
+    : enlace('agenda', 'Main', ic('calendario', 20), 'Agenda') +
+      enlace('guardados', 'Guardados', ic('guardar', 20), 'Guardados') +
+      enlace('perfil', 'PerfilUsuario', ic('usuario', 20), 'Perfil');
+  return `<header class="top"><div class="wrap">
+    <a href="#Main" data-go="Main" aria-label="JereZone, ir a la agenda">${logo(150, false)}</a>
+    <nav class="nav" aria-label="Navegación principal">${nav}</nav>
+    <div class="der"><button class="cuad sin" aria-label="Buscar">${ic('buscar', 20)}</button></div>
+  </div></header>`;
+}
+// botón cuadrado de volver (el mismo que en el móvil)
+const botonVolver = (ir, blanco) => `<a href="#${ir}" data-go="${ir}" class="cuad" aria-label="Volver" ${blanco ? 'style="border:0"' : ''}>${ic('volver', 20, 2.5)}</a>`;
+// cabecera de página con título grande; "extra" es lo que va a la derecha
+function cabecera(titulo, sub, extra, volver){
+  return `<div class="ph"><div class="wrap">
+    ${volver ? botonVolver(volver) : ''}
+    <div style="flex:1">${sub ? `<span class="k azul">${sub}</span>` : ''}<h1 class="d">${titulo}</h1></div>
+    ${extra || ''}
+  </div></div>`;
+}
+// barrita de pasos del asistente de publicar (1, 2 o 3 de 3)
+const pasos = n => `<div class="pasos" style="margin-top:0">${[1, 2, 3].map(i => `<span class="${i <= n ? 'ok' : ''}"></span>`).join('')}</div>`;
+// fila de información con icono cuadrado (fecha, lugar, precio...)
+const filaInfo = (icono, titulo, sub) => `<div class="fila-i"><span class="ic">${ic(icono, 20)}</span><div><div style="font-weight:700;font-size:18px">${titulo}</div>${sub ? `<div style="font-size:15px;color:var(--gris)">${sub}</div>` : ''}</div></div>`;
+
+/* =========================================================
+   6. PANTALLAS (cada función devuelve el HTML de una pantalla)
+   ========================================================= */
+
+/* ---- 01 · Bienvenida: mitad oscura con los botones y mitad de mosaico de colores ---- */
+function pBienvenida(){
+  // los mismos 8 colores del móvil, repetidos para llenar la mitad derecha
+  const ordenColores = ['#B5432F', '#FFFFFF', '#0033A0', '#C9A66B', '#C9A66B', '#0033A0', '#B5432F', '#FFFFFF'];
+  const bloques = Array.from({ length: 16 }, (_, i) => `<span style="background:${ordenColores[i % 8]}"></span>`).join('');
+  return `<div class="mitades">
+    <section class="oscura">
+      <h1 style="margin:0;line-height:0;margin-bottom:auto">${logo(460, true)}</h1>
+      <p style="margin:0;font-size:30px;font-weight:600;line-height:1.25;max-width:520px">Todo lo que pasa en Jerez, en un solo sitio: lo del Ayuntamiento y lo de peñas, tabancos y bodegas.</p>
+      <div style="background:#1F1F1F;padding:24px;display:flex;flex-direction:column;gap:10px;max-width:520px">
+        <a href="#Registro" data-go="Registro" class="btn b">Crear cuenta</a>
+        <a href="#Login" data-go="Login" class="btn bl">Iniciar sesión</a>
+        <a href="#Main" data-go="Main" class="btn" style="color:#BDBDBD;height:44px;font-size:14px">Ver la agenda sin cuenta ${ic('flecha', 14, 2.5)}</a>
+      </div>
+    </section>
+    <div class="mosaico" style="gap:6px;background:var(--ink)">${bloques}</div>
+  </div>`;
+}
+
+/* ---- 02 · Agenda ---- */
+// una tarjeta de evento; los oficiales llevan al detalle oficial y el resto al de organizador
+function tarjeta(e){
+  const ir = e.of ? 'DetalleOficial' : 'DetalleOrganizador';
+  return `<a href="#${ir}" data-go="${ir}" class="card">
+    <div class="cartel" style="background:${e.bg}">
+      <span class="k etq">${e.h}</span>
+      ${e.vivo ? '<span class="k etq vivo">En curso</span>' : ''}
+      <span style="flex:1"></span>
+      ${e.of ? '<span class="k etq az">Oficial</span>' : ''}
+    </div>
+    <span class="t">${e.t}</span><span class="l">${e.l}</span>
+  </a>`;
+}
+function pMain(){
+  const [desde, fecha] = DIAS_AGENDA[S.dia];
+  const uno = S.cat !== 'todas';   // si hay una categoría elegida, se ve como rejilla
+  const total = FILAS.reduce((suma, f) => suma + f.cuantos, 0);
+  const filtros = CATEGORIAS.map(c => `<button class="cat ${S.cat === c.id ? 'on' : ''}" data-act="cat" data-v="${c.id}">${ic(c.id, 20)}${c.n}<span class="n">${c.id === 'todas' ? total : FILAS.find(f => f.id === c.id).cuantos}</span></button>`).join('');
+  const filas = FILAS.filter(f => !uno || f.id === S.cat).map(f => `<section class="fila">
+      <div class="fila-cab">
+        <h2 class="d">${f.nombre}</h2><span class="linea"></span>
+        <button class="ver k" data-act="cat" data-v="${f.id}" aria-label="Ver todo ${f.nombre}">${f.cuantos} hoy ${ic('flecha', 14, 2.5)}</button>
+        ${uno ? '' : `<button class="cuad" data-act="fila" data-v="${f.id}" data-dir="-1" aria-label="Anteriores">${ic('izq', 16, 3)}</button><button class="cuad" data-act="fila" data-v="${f.id}" data-dir="1" aria-label="Siguientes">${ic('der', 16, 3)}</button>`}
+      </div>
+      <div id="fila-${f.id}" class="${uno ? 'rejilla' : 'tira sc'}">${f.evs.map(tarjeta).join('')}</div>
+    </section>`).join('');
+  const chips = Object.keys(DIAS_AGENDA).map(d => `<button class="ch ${S.dia === d ? 'on' : ''}" data-act="dia" data-v="${d}">${d}</button>`).join('');
+  return `<div class="ph"><div class="wrap" style="flex-wrap:wrap;row-gap:20px">
+      <div style="flex:1;min-width:320px"><span class="k azul">Agenda de Jerez</span><h1 class="d">Qué hacer en Jerez</h1></div>
+      <div style="display:flex;gap:6px;align-items:center">${chips}
+        <a href="#Calendario" data-go="Calendario" class="btn o sm" style="margin-left:10px" aria-label="Abrir calendario">${ic('calendario', 18)}Calendario</a>
+      </div>
+    </div></div>
+    <div class="wrap"><div class="agenda">
+      <aside class="filtros" aria-label="Categorías"><span class="k gris" style="margin-bottom:4px">Categorías</span>${filtros}</aside>
+      <div>
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:28px">
+          <span class="k" style="background:var(--suave);color:var(--azul);padding:6px 12px;display:flex;align-items:center;gap:6px">${ic('reloj', 14, 2.5)}${desde}</span>
+          <span class="k gris">${fecha}</span>
+        </div>
+        ${filas}
+      </div>
+    </div></div>`;
+}
+
+/* ---- 03 · Calendario ---- */
+// cuántos eventos hay cada día (misma cuenta inventada del móvil)
+function cuentaEventos(n){
+  const sem = SEMANA[(n - 1) % 7];
+  let c = (sem === 'viernes' || sem === 'sábado') ? 120 : sem === 'domingo' ? 70 : 40;
+  if (n >= 8 && n <= 24) c += 50;
+  if (n === 25 || n === 1) c = n === 1 ? 93 : 12;
+  return c;
+}
+function pCalendario(){
+  const sel = S.calDia;
+  const dias = Array.from({ length: 31 }, (_, i) => {
+    const n = i + 1, c = cuentaEventos(n), on = n === sel;
+    const ancho = c > 100 ? 22 : c > 50 ? 14 : 8;   // la rayita de abajo dice si hay muchos eventos
+    return `<button class="dia" data-act="calDia" data-v="${n}" aria-label="${n} de diciembre, ${c} eventos" style="background:${on ? 'var(--azul)' : '#F2F2F0'};color:${on ? '#fff' : 'var(--ink)'}">${n}<span style="width:${ancho}px;height:4px;background:${on ? '#fff' : 'var(--azul)'}"></span></button>`;
+  }).join('');
+  const total = cuentaEventos(sel);
+  const z = Math.round(total * 0.62), f = Math.round(total * 0.13), m = Math.round(total * 0.1), o = total - z - f - m;
+  const resumen = [['Zambombas', z], ['Flamenco', f], ['Música', m], ['Otros', o]].map(([cat, n]) =>
+    `<div style="display:flex;align-items:center;gap:12px"><span style="font-weight:600;font-size:16px;flex:1">${cat}</span><span style="height:6px;width:${Math.max(6, Math.round(n / Math.max(z, 1) * 150))}px;background:var(--oro)"></span><span class="k" style="width:30px;text-align:right">${n}</span></div>`).join('');
+  const cabSem = LETRAS_SEMANA.map(l => `<span class="k gris" style="text-align:center">${l}</span>`).join('');
+  return `${cabecera('Calendario', 'Elige un día', '', 'Main')}
+    <div class="wrap"><div class="cal">
+      <div style="display:flex;flex-direction:column;gap:18px">
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <button class="cuad" aria-label="Mes anterior">${ic('izq', 16, 3)}</button>
+          <h2 class="d" style="font-size:40px">Diciembre 2026</h2>
+          <button class="cuad" aria-label="Mes siguiente">${ic('der', 16, 3)}</button>
+        </div>
+        <div class="cal-grid">${cabSem}<span></span>${dias}</div>
+        <div style="display:flex;gap:18px;align-items:center">
+          <span class="k gris" style="display:flex;align-items:center;gap:6px"><span style="width:22px;height:4px;background:var(--azul)"></span>Muchos eventos</span>
+          <span class="k gris" style="display:flex;align-items:center;gap:6px"><span style="width:8px;height:4px;background:var(--azul)"></span>Pocos</span>
+        </div>
+      </div>
+      <section class="panel-n">
+        <div style="display:flex;align-items:baseline;justify-content:space-between"><h3 class="d" style="font-size:32px">${SEMANA[(sel - 1) % 7]} ${sel} dic</h3><span class="k" style="color:#BDBDBD">${total} eventos</span></div>
+        ${resumen}
+        <a href="#Main" data-go="Main" class="btn b" style="margin-top:6px">Ver en la agenda ${ic('flecha', 16, 2.5)}</a>
+      </section>
+    </div></div>`;
+}
+
+/* ---- 04 · Detalle de un evento oficial ---- */
+function pDetalleOficial(){
+  const g = S.guardado;
+  return `<div class="wrap"><div class="det">
+    <div class="poster" style="background:#B5432F">
+      <div style="display:flex;justify-content:space-between">${botonVolver('Main', true)}
+        <button class="cuad sin" data-act="guardado" aria-label="Guardar evento" style="background:${g ? 'var(--ink)' : '#fff'};color:${g ? '#fff' : 'var(--ink)'}">${ic('guardar', 20, 2.5, g ? 'currentColor' : 'none')}</button></div>
+      <span class="k" style="color:#BDBDBD">Cartel del Ayuntamiento</span>
+    </div>
+    <div>
+      <span class="k" style="display:inline-block;background:var(--azul);color:#fff;padding:5px 10px">Oficial · Ayuntamiento de Jerez</span>
+      <h1 class="d" style="font-size:76px;margin:16px 0 20px">Gran Gala Flamenca de Navidad</h1>
+      ${filaInfo('calendario', 'Sábado 19 dic · 20:30', 'Termina a las 22:30')}
+      ${filaInfo('lugar', 'Teatro Villamarta', 'Plaza Romero Martínez, s/n · Jerez')}
+      ${filaInfo('precio', 'Desde 12 €')}
+      ${filaInfo('flamenco', 'Flamenco')}
+      <h2 class="d" style="font-size:28px;margin-top:28px">Descripción</h2>
+      <p style="margin:10px 0 0;font-size:17px;line-height:1.55;max-width:60ch">Gala benéfica con las principales figuras del cante y el baile jerezano, con villancicos flamencos y la orquesta del Teatro Villamarta.</p>
+      <a href="https://www.jerez.es" target="_blank" rel="noopener" class="btn oa" style="margin-top:24px">Ver en jerez.es ${ic('externo', 16, 2.5)}</a>
+    </div>
+  </div></div>`;
+}
+
+/* ---- 05 · Detalle de un evento de organizador ---- */
+function pDetalleOrganizador(){
+  const s = S.siguiendo;
+  const fechas = FECHAS_REP.map(([d, n], i) => `<div class="se ${i === 0 ? 'on' : ''}"><span class="k">${d}</span><span style="font-weight:700;font-size:18px">${n}</span></div>`).join('');
+  return `<div class="wrap"><div class="det">
+    <div class="poster" style="background:#6E1F2F">
+      <div style="display:flex;justify-content:space-between">${botonVolver('Main', true)}
+        <button class="cuad sin" aria-label="Guardar evento">${ic('guardar', 20, 2.5)}</button></div>
+      <span class="k" style="color:#BDBDBD">Cartel generado con IA</span>
+    </div>
+    <div>
+      <span class="k" style="display:inline-block;background:var(--suave);padding:5px 10px">Tabanco La Solera</span>
+      <h1 class="d" style="font-size:76px;margin:16px 0 20px">Zambomba en el tabanco</h1>
+      <div style="background:var(--ink);color:#fff;padding:16px;display:flex;gap:14px;align-items:center">
+        ${ic('repetir', 24, 2.2)}
+        <div><div style="font-weight:700;font-size:17px">Todos los viernes y sábados</div><div style="font-size:14px;color:#BDBDBD">Del 12 dic al 2 ene · 20:30 · 7 fechas</div></div>
+      </div>
+      <span class="k gris" style="display:block;margin:20px 0 8px">Próximas fechas</span>
+      <div class="sc" style="display:flex;gap:8px;overflow-x:auto;padding-bottom:4px">${fechas}</div>
+      ${filaInfo('lugar', 'Tabanco La Solera', 'Calle Porvera, 12 · Jerez')}
+      ${filaInfo('precio', 'Entrada libre')}
+      <h2 class="d" style="font-size:28px;margin-top:28px">Descripción</h2>
+      <p style="margin:10px 0 4px;font-size:17px;line-height:1.55;max-width:60ch">Zambomba con villancicos populares, mosto y pestiños alrededor de la candela. Cada viernes y sábado hasta Reyes.</p>
+      <span style="font-size:13px;color:var(--gris)">Texto redactado con IA y revisado por el organizador</span>
+      <div class="caja" style="margin-top:24px">
+        <span class="d sigla">LS</span>
+        <div style="flex:1"><div style="font-weight:700;font-size:17px">Tabanco La Solera</div><div style="font-size:14px;color:var(--gris)">Tabanco · 12 eventos · 340 seguidores</div></div>
+        <button class="btn sm" data-act="seguir" style="background:${s ? 'var(--suave)' : 'var(--azul)'};color:${s ? 'var(--azul)' : '#fff'}">${s ? 'Siguiendo' : 'Seguir'}</button>
+      </div>
+      ${S.admin ? '<button class="btn rr full" style="margin-top:18px">Borrar evento (administrador)</button>' : ''}
+    </div>
+  </div></div>`;
+}
+
+/* ---- 06 · Guardados ---- */
+function pGuardados(){
+  const ev = S.tabGuardados === 'ev';
+  const tabs = `<div style="display:flex"><button class="tab ${ev ? 'on' : ''}" data-act="tabGuardados" data-v="ev">Eventos</button><button class="tab ${ev ? '' : 'on'}" data-act="tabGuardados" data-v="org">Siguiendo</button></div>`;
+  const lista = GUARDADOS.map(e => `<a href="#${e.ir}" data-go="${e.ir}" class="item">
+      <div class="miniatura" style="background:${e.bg}"><span class="k etq" style="color:var(--azul)">${e.h}</span></div>
+      <div style="display:flex;flex-direction:column;gap:6px;min-width:0"><span class="k azul">${e.cat}</span><span style="font-weight:700;font-size:21px;line-height:1.15">${e.t}</span><span style="font-size:15px;color:var(--gris)">${e.f} · ${e.l}</span></div>
+    </a>`).join('');
+  const orgs = SIGUIENDO.map(o => `<div class="caja"><span class="d sigla">${o.ini}</span><div style="flex:1"><div style="font-weight:700;font-size:17px">${o.n}</div><div style="font-size:14px;color:var(--gris)">${o.tipo}</div></div><span class="k" style="background:var(--suave);color:var(--azul);padding:7px 10px">Siguiendo</span></div>`).join('');
+  return `${cabecera('Guardados', '', tabs)}
+    <div class="wrap" style="padding-top:36px;padding-bottom:72px">
+      ${ev ? `<div class="dos">${lista}</div>` : `<p style="margin:0 0 20px;font-size:16px;color:var(--gris)">Te avisamos cuando publiquen algo nuevo.</p><div class="tres">${orgs}</div>`}
+    </div>`;
+}
+
+/* ---- 07 · Mi perfil (usuario) ---- */
+function pPerfilUsuario(){
+  const chips = INTERESES.map(n => `<button class="ch ${S.intereses.includes(n) ? 'on' : ''}" data-act="interes" data-v="${n}" style="height:40px">${n}</button>`).join('');
+  const avisos = AVISOS.map(([t, sub], i) => `<div style="display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid var(--suave)">
+      <div style="flex:1"><div style="font-weight:700;font-size:17px">${t}</div><div style="font-size:14px;color:var(--gris)">${sub}</div></div>
+      <button class="sw" data-act="aviso" data-v="${i}" aria-label="${t}" style="background:${S.avisos[i] ? 'var(--azul)' : '#BDBDBD'};justify-content:${S.avisos[i] ? 'flex-end' : 'flex-start'}"><span></span></button></div>`).join('');
+  const cab = `<div class="ph"><div class="wrap" style="align-items:center">
+      <span class="d sigla" style="width:72px;height:72px;font-size:36px;flex:0 0 72px">MR</span>
+      <div><h1 class="d" style="font-size:48px">María Romero</h1><span class="k azul" style="margin:6px 0 0">maria@correo.es</span></div>
+    </div></div>`;
+  return `${cab}
+    <div class="wrap"><div class="dos" style="padding:40px 0 72px;gap:56px;align-items:start">
+      <section style="display:flex;flex-direction:column;gap:14px">
+        <h2 class="d" style="font-size:28px">Mis intereses</h2>
+        <p style="margin:0;font-size:15px;color:var(--gris)">Te enseñamos primero estas categorías en la agenda.</p>
+        <div style="display:flex;flex-wrap:wrap;gap:8px">${chips}</div>
+      </section>
+      <section style="display:flex;flex-direction:column">
+        <h2 class="d" style="font-size:28px;margin-bottom:6px">Avisos</h2>
+        ${avisos}
+        <div class="fila-d"><span style="font-weight:700">Idioma</span><span style="color:var(--gris)">Español</span></div>
+        <a href="#Bienvenida" data-go="Bienvenida" data-sesion="none" class="btn r" style="margin-top:24px;height:50px;font-size:14px">Cerrar sesión</a>
+      </section>
+    </div></div>`;
+}
+
+/* ---- las pantallas de Login y Registro comparten el lado oscuro de la izquierda ---- */
+function ladoMarca(){
+  const col = ['#B5432F', '#FFFFFF', '#0033A0', '#C9A66B', '#C9A66B', '#0033A0', '#B5432F', '#FFFFFF'];
+  return `<section class="oscura">
+    <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:auto">${col.map(c => `<span style="height:80px;background:${c}"></span>`).join('')}</div>
+    <a href="#Bienvenida" data-go="Bienvenida" style="line-height:0">${logo(380, true)}</a>
+    <p style="margin:0;font-size:24px;font-weight:600;line-height:1.3;max-width:440px">Todo lo que pasa en Jerez, en un solo sitio.</p>
+  </section>`;
+}
+
+/* ---- 08 · Iniciar sesión ---- */
+function pLogin(){
+  return `<div class="mitades">${ladoMarca()}
+    <section class="form-lado">
+      <div>${botonVolver('Bienvenida')}</div>
+      <div><h1 class="d" style="font-size:60px">Iniciar sesión</h1><p style="margin:10px 0 0;font-size:16px;color:var(--gris)">Entra para guardar eventos o publicar los tuyos.</p></div>
+      <label class="campo" style="margin-top:12px"><span class="k">Correo electrónico</span><input type="email" value="hola@tabancolasolera.es"></label>
+      <label class="campo"><span class="k">Contraseña</span><input type="password" value="contrasena"></label>
+      <a href="#Login" data-go="Login" style="font-size:14px;font-weight:600;color:var(--azul);align-self:flex-end">¿Has olvidado la contraseña?</a>
+      <a href="#MisEventos" data-go="MisEventos" data-sesion="org" class="btn p" style="margin-top:8px">Entrar</a>
+      <p style="margin:6px 0 0;font-size:15px;text-align:center;color:var(--gris)">¿No tienes cuenta? <a href="#Registro" data-go="Registro" style="color:var(--azul);font-weight:700">Regístrate</a></p>
+      <p style="margin:24px 0 0;font-size:13px;text-align:center;color:var(--gris)">Para ver la agenda no hace falta cuenta.</p>
+    </section></div>`;
+}
+
+/* ---- 09 · Registro ---- */
+function pRegistro(){
+  const o = S.regOrg;
+  const tile = (id, titulo, sub, on) => `<button class="op" data-act="regOrg" data-v="${id}" style="background:${on ? 'var(--ink)' : '#fff'};color:${on ? '#fff' : 'var(--ink)'}"><span class="k">${titulo}</span><span style="font-size:14px;font-weight:500">${sub}</span></button>`;
+  return `<div class="mitades">${ladoMarca()}
+    <section class="form-lado">
+      <div>${botonVolver('Bienvenida')}</div>
+      <h1 class="d" style="font-size:60px">Crear cuenta</h1>
+      <div style="display:flex;gap:6px">${tile('usu', 'Ver eventos', 'Guardar y seguir', !o)}${tile('org', 'Publicar eventos', 'Soy local, peña o grupo', o)}</div>
+      ${o ? `<label class="campo"><span class="k">Nombre del local o grupo</span><input value="Tabanco La Solera"></label>
+             <label class="campo"><span class="k">Tipo</span><input value="Tabanco"></label>`
+          : `<label class="campo"><span class="k">Nombre</span><input value="María Romero"></label>`}
+      <label class="campo"><span class="k">Correo electrónico</span><input type="email" value="${o ? 'hola@tabancolasolera.es' : 'maria@correo.es'}"></label>
+      <label class="campo"><span class="k">Contraseña</span><input type="password" value="contrasena"></label>
+      ${o ? '<p style="margin:0;font-size:14px;color:var(--gris)">Podrás publicar en cuanto crees la cuenta.</p>' : ''}
+      ${o ? '<a href="#MisEventos" data-go="MisEventos" data-sesion="org" class="btn p">Crear cuenta de organizador</a>'
+          : '<a href="#Main" data-go="Main" data-sesion="usuario" class="btn p">Crear cuenta</a>'}
+      <p style="margin:0;font-size:15px;text-align:center;color:var(--gris)">¿Ya tienes cuenta? <a href="#Login" data-go="Login" style="color:var(--azul);font-weight:700">Inicia sesión</a></p>
+    </section></div>`;
+}
+
+/* ---- 10 · Mis eventos (organizador) ---- */
+function pMisEventos(){
+  const p = S.tabMis === 'p';
+  const tabs = `<div style="display:flex"><button class="tab ${p ? 'on' : ''}" data-act="tabMis" data-v="p">Próximos</button><button class="tab ${p ? '' : 'on'}" data-act="tabMis" data-v="a">Pasados</button></div>`;
+  const nuevo = `<a href="#NuevoEvento" data-go="NuevoEvento" class="btn p" style="height:48px">${ic('mas', 16, 3)}Nuevo evento</a>`;
+  const lista = (p ? MIS_PROXIMOS : MIS_PASADOS).map(e => `<article style="border:1px solid var(--ink);display:flex;flex-direction:column">
+      <div style="display:flex;gap:16px;padding:16px">
+        <div style="width:84px;height:112px;flex:0 0 84px;background:${e.bg}"></div>
+        <div style="display:flex;flex-direction:column;gap:6px;min-width:0">
+          <span style="font-weight:700;font-size:21px;line-height:1.15">${e.t}</span>
+          <span style="font-size:15px;color:var(--gris)">${e.f}</span>
+          ${e.rep ? `<span class="k" style="align-self:flex-start;background:var(--suave);color:var(--azul);padding:4px 8px;display:flex;align-items:center;gap:5px">${ic('repetir', 12, 3)}${e.rep}</span>` : ''}
+          <span class="k gris">${e.vistas}</span>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;padding:0 16px 16px">
+        <a class="act" href="#RevisarDatos" data-go="RevisarDatos">${ic('editar', 14, 2.5)}Editar</a>
+        <a class="act" href="#DetalleOrganizador" data-go="DetalleOrganizador">Ver</a>
+        <button class="act" style="border-color:var(--rojo);color:var(--rojo);margin-left:auto">Borrar</button>
+      </div>
+    </article>`).join('');
+  return `<div class="ph"><div class="wrap">
+      <div style="flex:1"><span class="k azul">Tabanco La Solera</span><h1 class="d">Mis eventos</h1></div>${tabs}${nuevo}
+    </div></div>
+    <div class="wrap" style="padding-top:36px;padding-bottom:72px"><div class="dos">${lista}</div></div>`;
+}
+
+/* ---- 11 · Nuevo evento: cuéntalo (paso 1 de 3) ---- */
+function pNuevoEvento(){
+  const r = S.grabando;
+  return `${cabecera('Cuéntanos tu evento', 'Paso 1 de 3', '', 'MisEventos')}${pasos(1)}
+    <div class="wrap"><div class="asistente">
+      <section style="display:flex;flex-direction:column;gap:16px">
+        <p style="margin:0;font-size:17px;line-height:1.45;max-width:46ch">Dilo como se lo contarías a un amigo: qué es, cuándo, dónde y cuánto cuesta. Si se repite, dilo también.</p>
+        <button class="rec" data-act="grabar" style="background:${r ? 'var(--rojo)' : 'var(--ink)'}">
+          ${ic('micro', 52, 2)}
+          <span class="d" style="font-size:32px">${r ? 'Grabando… 0:14' : 'Pulsa para grabar'}</span>
+          <span class="k" style="color:#BDBDBD">${r ? 'Pulsa otra vez para terminar' : 'Hasta 1 minuto'}</span>
+        </button>
+      </section>
+      <section style="display:flex;flex-direction:column;gap:16px">
+        <div style="display:flex;align-items:center;gap:10px"><span style="flex:1;height:1px;background:#DDD"></span><span class="k gris">o escríbelo</span><span style="flex:1;height:1px;background:#DDD"></span></div>
+        <textarea aria-label="Describe tu evento" style="height:200px;font-size:16px">El sábado 12 de diciembre a las ocho y media hacemos zambomba en el tabanco, y luego todos los viernes y sábados hasta Reyes. Entrada libre...</textarea>
+        <a href="#RevisarDatos" data-go="RevisarDatos" class="btn p">${ic('ia', 18, 2.2)}Rellenar con IA</a>
+        <a href="#RevisarDatos" data-go="RevisarDatos" style="font-size:15px;font-weight:600;color:var(--azul);text-align:center">Prefiero rellenar el formulario a mano</a>
+      </section>
+    </div></div>`;
+}
+
+/* ---- 12 · Revisar datos y repetición (paso 2 de 3) ---- */
+function pRevisarDatos(){
+  const fr = S.freq, sel = S.diasSem;
+  const freqs = [['no', 'No se repite'], ['dia', 'Cada día'], ['semana', 'Semanal'], ['mes', 'Mensual']].map(([id, n]) =>
+    `<button class="seg" data-act="freq" data-v="${id}" style="background:${id === fr ? 'var(--ink)' : 'var(--suave)'};color:${id === fr ? '#fff' : 'var(--ink)'}">${n}</button>`).join('');
+  const dias = LETRAS_SEMANA.map((l, i) => `<button class="wd" data-act="diaSem" data-v="${i}" aria-label="${NOMBRES_SEMANA[i]}" style="background:${sel.includes(i) ? 'var(--azul)' : '#fff'};color:${sel.includes(i) ? '#fff' : 'var(--ink)'}">${l}</button>`).join('');
+  // cuento cuántas fechas caen entre el 12 dic y el 2 ene en los días elegidos
+  let n = 0;
+  for (let d = new Date(2026, 11, 12); d <= new Date(2027, 0, 2); d.setDate(d.getDate() + 1)) { if (sel.includes((d.getDay() + 6) % 7)) n++; }
+  let resumen = '', nf = '';
+  if (fr === 'semana') { const ds = sel.map(i => NOMBRES_SEMANA[i]); resumen = ds.length ? 'Todos los ' + (ds.length > 1 ? ds.slice(0, -1).join(', ') + ' y ' + ds[ds.length - 1] : ds[0]) : 'Elige al menos un día'; nf = 'Del 12 dic al 2 ene · ' + n + ' fechas'; }
+  if (fr === 'dia') { resumen = 'Todos los días'; nf = 'Del 12 dic al 2 ene · 22 fechas'; }
+  if (fr === 'mes') { resumen = 'El segundo sábado de cada mes'; nf = 'Del 12 dic al 2 ene · 1 fecha'; }
+  const etqIA = '<span class="ia">IA</span>';
+  return `${cabecera('Revisa los datos', 'Paso 2 de 3', '', 'NuevoEvento')}${pasos(2)}
+    <div class="wrap"><div class="asistente">
+      <section style="display:flex;flex-direction:column;gap:16px">
+        <div style="background:var(--suave);padding:14px 16px;font-size:15px;line-height:1.45"><span class="k azul">Lo que has dicho</span><br>«El sábado 12 de diciembre a las ocho y media hacemos zambomba en el tabanco, y luego todos los viernes y sábados hasta Reyes. Entrada libre…»</div>
+        <label class="campo"><span class="k">Título${etqIA}</span><input value="Zambomba en el tabanco"></label>
+        <div style="display:flex;gap:14px">
+          <label class="campo" style="flex:1"><span class="k">Primer día${etqIA}</span><input value="Sáb 12/12/2026"></label>
+          <label class="campo" style="width:140px"><span class="k">Hora${etqIA}</span><input value="20:30"></label>
+        </div>
+        <div style="display:flex;gap:14px">
+          <label class="campo" style="flex:1"><span class="k">Precio${etqIA}</span><input value="Entrada libre"></label>
+          <label class="campo" style="flex:1"><span class="k">Hora de fin</span><input value="Sin indicar"></label>
+        </div>
+        <label class="campo"><span class="k">Lugar${etqIA}</span><input value="Tabanco La Solera, Jerez de la Frontera"></label>
+      </section>
+      <section style="border:1px solid var(--ink);padding:20px;display:flex;flex-direction:column;gap:14px">
+        <div style="display:flex;align-items:center;gap:8px"><span style="color:var(--azul);display:flex">${ic('repetir', 20, 2.5)}</span><span class="d" style="font-size:26px">Repetición</span>${etqIA}</div>
+        <div style="display:flex;gap:4px">${freqs}</div>
+        ${fr === 'semana' ? `<span class="k gris">Qué días</span><div style="display:flex;justify-content:space-between">${dias}</div>` : ''}
+        ${fr !== 'no' ? `<label class="campo"><span class="k gris">Hasta</span><input value="Sáb 02/01/2027"></label>
+          <div style="background:var(--ink);color:#fff;padding:12px 14px;display:flex;flex-direction:column;gap:2px"><span style="font-weight:700;font-size:17px">${resumen}</span><span style="font-size:14px;color:#BDBDBD">${nf}</span></div>
+          <span style="font-size:13px;color:var(--gris)">La IA lo ha sacado de «todos los viernes y sábados hasta Reyes». Puedes quitar fechas sueltas después.</span>` : ''}
+      </section>
+    </div>
+    <div style="display:flex;gap:16px;align-items:center;padding-bottom:72px;margin-top:-16px">
+      <a href="#Cartel" data-go="Cartel" class="btn p" style="min-width:340px">Todo correcto, crear cartel</a>
+      <a href="#NuevoEvento" data-go="NuevoEvento" style="font-size:15px;font-weight:600;color:var(--azul)">Volver a grabar</a>
+    </div></div>`;
+}
+
+/* ---- 13 · Cartel con fotos del grupo (paso 3 de 3) ---- */
+function pCartel(){
+  const sel = S.fotosSel;
+  const fotos = FOTOS_CARTEL.map((n, i) => { const on = sel.includes(i);
+    return `<button class="foto" data-act="fotoSel" data-v="${i}" aria-label="${n}" aria-pressed="${on}" style="background:${COLORES_FOTOS[i]};${on ? 'outline:3px solid var(--rojo);outline-offset:-3px' : ''}">
+      <span style="position:absolute;top:34px;left:35px;color:#BDBDBD;display:flex">${ic('grupo', 22)}</span>
+      ${on ? `<span style="position:absolute;top:0;right:0;width:24px;height:24px;background:#fff;color:var(--azul);display:flex;align-items:center;justify-content:center">${ic('ok', 14, 3.5)}</span>` : ''}
+    </button>`; }).join('');
+  const base = sel.length ? 'basado en ' + sel.length + (sel.length === 1 ? ' foto' : ' fotos') : 'sin fotos';
+  const etqIA = '<span class="ia">IA</span>';
+  return `${cabecera('Cartel y descripción', 'Paso 3 de 3', '', 'RevisarDatos')}${pasos(3)}
+    <div class="wrap"><div class="asistente">
+      <section style="display:flex;flex-direction:column;gap:14px">
+        <div class="cartel-ia">
+          <div style="position:absolute;inset:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));opacity:.35"><span style="background:var(--oro)"></span><span style="background:var(--azul)"></span></div>
+          <span class="k" style="position:relative;align-self:flex-start;background:var(--ia);padding:4px 8px">Fondo IA · ${base}</span>
+          <div style="position:relative;display:flex;flex-direction:column;gap:8px">
+            <span class="d" style="font-size:64px;line-height:.95">Zambomba en el tabanco</span>
+            <span style="font-weight:700;font-size:18px">Viernes y sábados · 20:30 · del 12 dic al 2 ene</span>
+            <span class="k" style="color:#BDBDBD">Tabanco La Solera · Entrada libre</span>
+          </div>
+        </div>
+        <div style="display:flex;gap:6px"><button class="opc">Otro fondo</button><button class="opc">Cambiar estilo</button><button class="opc">Subir mi cartel</button></div>
+      </section>
+      <section style="display:flex;flex-direction:column;gap:16px">
+        <div style="display:flex;align-items:baseline;justify-content:space-between"><span class="d" style="font-size:24px">Fotos del grupo</span><a href="#PerfilOrganizador" data-go="PerfilOrganizador" class="k azul">Gestionar</a></div>
+        <p style="margin:-8px 0 0;font-size:14px;color:var(--gris)">La IA crea el cartel a partir de las fotos que marques. Vienen de tu perfil.</p>
+        <div class="sc" style="display:flex;gap:8px;overflow-x:auto;padding-bottom:2px">${fotos}
+          <button class="foto" aria-label="Subir otra foto" style="background:#fff;border:1px dashed var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:700 10px 'Barlow',sans-serif;text-transform:uppercase;color:var(--ink)">${ic('mas', 20, 2.5)}Subir</button>
+        </div>
+        <div class="campo"><span class="k">Categoría${etqIA}</span><span style="height:46px;border:1px solid var(--ink);display:flex;align-items:center;padding:0 14px;font-weight:600">Zambombas</span></div>
+        <div class="campo"><span class="k">Descripción${etqIA}</span><p style="margin:0;border:1px solid var(--ink);padding:12px 14px;font-size:15px;line-height:1.5">Zambomba con villancicos populares, mosto y pestiños alrededor de la candela. Cada viernes y sábado hasta Reyes.</p></div>
+        <a href="#Publicado" data-go="Publicado" class="btn p">Publicar evento</a>
+      </section>
+    </div></div>`;
+}
+
+/* ---- 14 · Evento publicado ---- */
+function pPublicado(){
+  return `<div style="background:var(--ink);color:#fff;min-height:calc(100vh - 116px)"><div class="wrap" style="padding-top:72px;padding-bottom:72px;display:flex;flex-direction:column;gap:24px;max-width:860px;margin:0">
+    <span style="width:88px;height:88px;background:var(--azul);color:#fff;display:flex;align-items:center;justify-content:center">${ic('ok', 48, 3.5)}</span>
+    <h1 class="d" style="font-size:110px;line-height:.95">Evento publicado</h1>
+    <p style="margin:0;font-size:20px;line-height:1.4;color:var(--suave)">Ya aparece en la agenda. Avisamos a tus 340 seguidores.</p>
+    <div style="border:1px solid #3A3A3A;padding:16px;display:flex;gap:16px;max-width:560px">
+      <div style="width:76px;height:100px;flex:0 0 76px;background:var(--oro)"></div>
+      <div style="display:flex;flex-direction:column;gap:4px"><span class="k" style="color:#BDBDBD">Zambombas</span><span style="font-weight:700;font-size:20px">Zambomba en el tabanco</span><span style="font-size:14px;color:#BDBDBD">Vie y sáb · 20:30 · 7 fechas hasta el 2 ene</span></div>
+    </div>
+    <div style="display:flex;gap:12px;margin-top:12px">
+      <a href="#Main" data-go="Main" class="btn b">Ver en la agenda</a>
+      <a href="#MisEventos" data-go="MisEventos" class="btn bl">Ir a mis eventos</a>
+    </div>
+  </div></div>`;
+}
+
+/* ---- 15 · Mi perfil (organizador) y fotos ---- */
+function pPerfilOrganizador(){
+  const fotos = S.fotosPerfil.map((idx, pos) => `<div class="f" style="background:${COLORES_FOTOS[idx]}">
+      <span style="position:absolute;top:calc(50% - 22px);left:calc(50% - 13px);color:#BDBDBD;display:flex">${ic('grupo', 26)}</span>
+      <span style="position:relative;font-size:12px;font-weight:600;color:#fff;line-height:1.15">${NOMBRES_FOTOS[idx]}</span>
+      <button data-act="quitarFoto" data-v="${pos}" aria-label="Quitar foto" style="position:absolute;top:0;right:0;width:26px;height:26px;border:0;background:#fff;color:var(--ink);display:flex;align-items:center;justify-content:center;padding:0">${ic('cerrar', 12, 3.5)}</button>
+    </div>`).join('');
+  const dato = (a, b) => `<div class="fila-d"><span style="font-weight:700">${a}</span><span style="color:var(--gris)">${b}</span></div>`;
+  const cab = `<div class="ph"><div class="wrap" style="align-items:center;flex-wrap:wrap;row-gap:16px">
+      <span class="d sigla" style="width:72px;height:72px;font-size:36px;flex:0 0 72px">LS</span>
+      <div style="flex:1;min-width:260px"><span class="k azul">Organizador · Tabanco</span><h1 class="d" style="font-size:52px">Tabanco La Solera</h1></div>
+      <div style="display:flex;gap:6px"><div class="stat"><span class="d" style="font-size:32px">12</span><span class="k azul">Eventos</span></div><div class="stat"><span class="d" style="font-size:32px">340</span><span class="k azul">Seguidores</span></div><div class="stat"><span class="d" style="font-size:32px">${S.fotosPerfil.length}</span><span class="k azul">Fotos</span></div></div>
+    </div></div>`;
+  return `${cab}
+    <div class="wrap"><div style="display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:56px;padding:40px 0 72px;align-items:start">
+      <section style="display:flex;flex-direction:column;gap:14px">
+        <div class="tit-linea"><h2 class="d">Fotos del grupo</h2><span class="linea"></span></div>
+        <p style="margin:0;font-size:15px;color:var(--gris);line-height:1.45;max-width:60ch">Sube fotos de tu grupo o de tu local. La IA las usa como base para crear tus carteles, para que se parezcan a ti.</p>
+        <div class="gal">${fotos}
+          <button data-act="subirFoto" style="aspect-ratio:1;border:1px dashed var(--ink);background:#fff;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font:700 12px 'Barlow',sans-serif;text-transform:uppercase;letter-spacing:.05em">${ic('mas', 22, 2.5)}Subir fotos</button>
+        </div>
+      </section>
+      <section style="display:flex;flex-direction:column">
+        <div class="tit-linea"><h2 class="d">Datos del local</h2><span class="linea"></span></div>
+        ${dato('Dirección', 'Calle Porvera, 12')}${dato('Correo', 'hola@tabancolasolera.es')}${dato('Instagram', '@tabancolasolera')}
+        <a href="#Bienvenida" data-go="Bienvenida" data-sesion="none" class="btn r" style="margin-top:24px;height:50px;font-size:14px">Cerrar sesión</a>
+      </section>
+    </div></div>`;
+}
+
+/* =========================================================
+   7. ACCIONES (lo que pasa al pulsar cada botón con data-act)
+   ========================================================= */
+// si una acción devuelve false no se vuelve a pintar la pantalla
+const ACCIONES = {
+  cat: v => { S.cat = v; },
+  dia: v => { S.dia = v; },
+  calDia: v => { S.calDia = Number(v); },
+  guardado: () => { S.guardado = !S.guardado; },
+  tabGuardados: v => { S.tabGuardados = v; },
+  seguir: () => { S.siguiendo = !S.siguiendo; },
+  interes: v => { S.intereses = S.intereses.includes(v) ? S.intereses.filter(x => x !== v) : [...S.intereses, v]; },
+  aviso: v => { S.avisos[Number(v)] = !S.avisos[Number(v)]; },
+  regOrg: v => { S.regOrg = v === 'org'; },
+  tabMis: v => { S.tabMis = v; },
+  grabar: () => { S.grabando = !S.grabando; },
+  freq: v => { S.freq = v; },
+  diaSem: v => { const i = Number(v); S.diasSem = S.diasSem.includes(i) ? S.diasSem.filter(x => x !== i) : [...S.diasSem, i].sort(); },
+  fotoSel: v => { const i = Number(v); S.fotosSel = S.fotosSel.includes(i) ? S.fotosSel.filter(x => x !== i) : [...S.fotosSel, i]; },
+  subirFoto: () => { if (S.fotosPerfil.length < 6) S.fotosPerfil.push(S.fotosPerfil.length); },
+  quitarFoto: v => { S.fotosPerfil.splice(Number(v), 1); },
+  admin: () => { S.admin = !S.admin; },
+  // flechitas de cada fila de la agenda: desplazan la tira sin volver a pintar todo
+  fila: (v, el) => { const t = document.getElementById('fila-' + v); if (t) t.scrollBy({ left: Number(el.dataset.dir) * 460 }); return false; }
+};
+
+/* =========================================================
+   8. PINTAR Y NAVEGAR
+   ========================================================= */
+const PANTALLAS = {
+  Bienvenida: pBienvenida, Main: pMain, Calendario: pCalendario, DetalleOficial: pDetalleOficial,
+  DetalleOrganizador: pDetalleOrganizador, Guardados: pGuardados, PerfilUsuario: pPerfilUsuario,
+  Login: pLogin, Registro: pRegistro, MisEventos: pMisEventos, NuevoEvento: pNuevoEvento,
+  RevisarDatos: pRevisarDatos, Cartel: pCartel, Publicado: pPublicado, PerfilOrganizador: pPerfilOrganizador
+};
+const PANTALLAS_ORG = ['MisEventos', 'NuevoEvento', 'RevisarDatos', 'Cartel', 'Publicado', 'PerfilOrganizador'];
+const SIN_BARRA = ['Bienvenida', 'Login', 'Registro'];   // estas pantallas van a pantalla completa
+
+// barrita de arriba con el selector de pantallas (solo para enseñar el prototipo)
+function barraProto(){
+  const opciones = Object.keys(PANTALLAS).map(n => `<option value="${n}" ${n === S.pantalla ? 'selected' : ''}>${TITULOS[n]}</option>`).join('');
+  return `<div id="proto"><b>JereZone</b><span>Prototipo navegable · escritorio</span><select id="saltar" aria-label="Ir a pantalla">${opciones}</select>
+    <label><input type="checkbox" data-act="admin" ${S.admin ? 'checked' : ''}>Ver como administrador</label></div>`;
+}
+function pintar(arriba){
+  const y = window.scrollY;
+  const cuerpo = PANTALLAS[S.pantalla]();
+  document.getElementById('app').innerHTML = barraProto() + (SIN_BARRA.includes(S.pantalla) ? '' : barraNav()) + `<main>${cuerpo}</main>`;
+  window.scrollTo(0, arriba ? 0 : y);
+  document.title = 'JereZone · ' + TITULOS[S.pantalla].replace(/^\d+ · /, '');
+}
+function irA(nombre, guardarHistorial = true){
+  if (!PANTALLAS[nombre]) nombre = 'Bienvenida';
+  // las pantallas de organizador solo se ven con sesión de organizador, y las de usuario con la de usuario
+  if (PANTALLAS_ORG.includes(nombre)) S.sesion = 'org';
+  if (['Guardados', 'PerfilUsuario'].includes(nombre) && S.sesion === 'org') S.sesion = 'usuario';
+  S.pantalla = nombre;
+  if (guardarHistorial) history.pushState(null, '', '#' + nombre);
+  pintar(true);
+}
+
+/* un solo "click" para toda la página, mirando qué botón se ha pulsado */
+document.addEventListener('click', e => {
+  const act = e.target.closest('[data-act]');
+  if (act) { if (ACCIONES[act.dataset.act](act.dataset.v, act) !== false) pintar(); return; }
+  const go = e.target.closest('[data-go]');
+  if (go) {
+    e.preventDefault();
+    if (go.dataset.sesion) S.sesion = go.dataset.sesion === 'none' ? null : go.dataset.sesion;
+    irA(go.dataset.go);
+  }
+});
+document.addEventListener('change', e => { if (e.target.id === 'saltar') irA(e.target.value); });
+document.addEventListener('submit', e => e.preventDefault());
+window.addEventListener('popstate', () => irA(location.hash.slice(1), false));
+
+// arranque: si la URL trae #Pantalla empiezo ahí (así se puede enlazar a una pantalla)
+irA(location.hash.slice(1) || 'Bienvenida', false);
+</script>
+</body>
+</html>
