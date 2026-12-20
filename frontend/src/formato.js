@@ -11,16 +11,26 @@ export const formatoFecha = new Intl.DateTimeFormat("es-ES", {
     timeZone: "Europe/Madrid",
 });
 
-// Fecha larga para el detalle de cada evento
-export const formatoFechaLarga = new Intl.DateTimeFormat("es-ES", {
+// Solo el día, para el detalle
+const formatoDia = new Intl.DateTimeFormat("es-ES", {
     weekday: "long",
     day: "numeric",
-    month: "long",
-    year: "numeric",
+    month: "short",
+    timeZone: "Europe/Madrid",
+});
+
+// Solo la hora
+export const formatoHora = new Intl.DateTimeFormat("es-ES", {
     hour: "2-digit",
     minute: "2-digit",
     timeZone: "Europe/Madrid",
 });
+
+// Dia y hora juntos
+export function fechaConHora(fechaIso){
+    const fecha = new Date(fechaIso);
+    return `${formatoDia.format(fecha)} · ${formatoHora.format(fecha)}`
+}
 
 // Precio en euros con uso de coma en vez de punto
 export const formatoPrecio = new Intl.NumberFormat("es-ES", {

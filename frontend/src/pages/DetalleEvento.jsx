@@ -2,11 +2,11 @@
 import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { obtenerEvento } from "../api";
-import { formatoFechaLarga, formatoPrecio } from "../formato";
+import { fechaConHora, formatoHora, formatoPrecio } from "../formato";
+import { ArrowLeft, Calendar, Euro, ExternalLink, MapPin, Tag } from "lucide-react";
 
 function DetalleEvento(){
     // useParams lee el id de la URL, que llega como texto
-
     const { id } = useParams();
 
     // Hay tres estados posibles, por eso undefined y null:
@@ -39,50 +39,102 @@ function DetalleEvento(){
         );
     }
 
+    // Las sesiones vienen ordenadas ascendentemente, la más próxima es
+    // la primera
+    const proxima = evento.sesiones[0];
+
+    // Enlace a la web de origen
+    const urlOrigen = evento.sesiones.find((s) => s.url_origen)?.url_origen;
+
+    // El precio puede llegar como texto, lo pasamos a valor numérico
+    const gratis = evento.precio !== null && Number(evento.precio) === 0;
+
     return (
         <article className="detalle">
-            <Link to="/" className="volver">Volver a la agenda</Link>
             <div className="detalle-foto">
-            {evento.url_imagen && !fotoRota && (
-                <img src={evento.url_imagen} alt={evento.texto_alt_imagen ?? ""}
-                onError={() => setFotoRota(true)} />
-            )}
+                {evento.url_imagen && !fotoRota && (
+                    <img src={evento.url_imagen} alt={evento.texto_alt_imagen ?? ""}
+                    onError={() => setFotoRota(true)} />
+                )}
+                {/* Botón de volver a la agenda haciendo uso de link */}
+                <Link to="/" className="volver" aria-label="Volver a la agenda">
+                    <ArrowLeft size={20} strokeWidth={2.5} />
+                </Link>
             </div>
 
-            <p className="etiquetas">
-                {evento.origen === "ayuntamiento" && <span className="oficial">Oficial</span>}
-                <span>{evento.categoria.nombre}</span>
-            </p>
+            <div className="detalle-cuerpo">
+                {evento.origen === "ayuntamiento" && (
+                    <span className="oficial">Oficial · Ayuntamiento de Jerez</span>
+                )}
 
-            <h2>{evento.titulo}</h2>
-            {evento.subtitulo && <p className="subtitulo">{evento.subtitulo}</p>}
+                <h2>{evento.titulo}</h2>
+                {evento.subtitulo && <p className="subtitulo">{evento.subtitulo}</p>}
 
-            <p>
-                <strong>{evento.lugar.nombre}</strong>
-                {evento.lugar.direccion && <><br />{evento.lugar.direccion}</>}
-            </p>
-            {evento.precio !== null && <p>{formatoPrecio.format(evento.precio)}</p>}
-
-            <h3>Fechas</h3>
-            <ul className="sesiones">
-                {evento.sesiones.map((sesion) => (
-                    <li key={sesion.id}>
-                        {formatoFechaLarga.format(new Date(sesion.fecha_inicio))}
-                        {sesion.cancelado && <span className="cancelado">Cancelado</span>}
-                        {sesion.url_origen && (
-                            <a href={sesion.url_origen} target="_blank" rel="noopener noreferrer">
-                                Más información
-                            </a>
+                <div className="fila">
+                    <span className="icono"><Calendar size={18} /></span>
+                    <div>
+                        <strong>{fechaConHora(proxima.fecha_inicio)}</strong>
+                        {proxima.fecha_fin && (
+                            <span className="secundario">
+                                Termina a las {formatoHora.format(new Date(proxima.fecha_fin))}
+                            </span>
                         )}
-                    </li>
-                ))}
-            </ul>
+                    </div>
+                </div>
 
-            {/* La descripción llega en HTML, así que no se puede poner como texto normal*/}
-            {evento.descripcion && (
-                <div className="descripcion"
-                dangerouslySetInnerHTML={{ __html: evento.descripcion }} />
-            )}
+                <div className="fila">
+                    <span className="icono"><MapPin size={18} /></span>
+                    <div>
+                        <strong>{evento.lugar.nombre}</strong>
+                        {evento.lugar.direccion && (
+                            <span className="secundario">{evento.lugar.direccion}</span>
+                        )}
+                    </div>
+                </div>
+
+                {/* Si no hay precio la fila no sale */}
+                {evento.precio !== null && (
+                    <div className="fila">
+                        <span className="icono"><Euro size={18} /></span>
+                        <strong>{gratis ? "Entrada libre": formatoPrecio.format(evento.precio)}</strong>
+                    </div>
+                )}
+
+                <div className="fila">
+                    <span className="icono"><Tag size={18} /></span>
+                    <strong>{evento.categoria.nombre}</strong>
+                </div>
+
+                {/* Solo hace falta la lista si hay más de una fecha */}
+                {evento.sesiones.length > 1 && (
+                    <>
+                        <h3>Todas las fechas</h3>
+                        <ul className="sesiones">
+                            {evento.sesiones.map((sesion) => (
+                                <li key={sesion.id}>
+                                    {fechaConHora(sesion.fecha_inicio)}
+                                    {sesion.cancelado && <span className="cancelado">Cancelado</span>}
+                                </li>
+                            ))}
+                        </ul>
+                    </>
+                )}
+
+                {/* La descripción llega en HTML ya limpiado gracias a nh3 */}
+                {evento.descripcion && (
+                    <>
+                        <h3>Descripción</h3>
+                        <div className="descripción"
+                        dangerouslySetInnerHTML={{ __html: evento.descripcion }} />
+                    </>
+                )}
+
+                {urlOrigen && (
+                    <a className="boton-enlace" href={urlOrigen} target="_blank" rel="noopener noreferrer">
+                        Ver en jerez.es <ExternalLink size={16} strokeWidth={2.5} />
+                    </a>
+                )}
+            </div>
         </article>
         
     );

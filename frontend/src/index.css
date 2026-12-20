@@ -2,6 +2,7 @@
 :root {
   --tinta: #141414;
   --gris: #5c5c5c;
+  --gris-claro: #f0efec;
   --azul: #0033a0;
   --fondo: #ffffff;
 }
@@ -161,51 +162,113 @@ main {
   border-color: var(--azul);
 }
 
-/*Pantalla de detalle de un evento*/
+/* Pantalla de detalle de un evento */
 .detalle {
-  display:flex;
-  flex-direction: column;
-  gap: 12px;
   max-width: 720px;
 }
 
-/* Un poco más grande que en la tarjeta*/
-.detalle h2 {
-  font-size: 40px;
+/* position lo ponemos a relative para poner el botón de volver
+dentro de la foto */
+.detalle-foto{
+  position: relative;
 }
 
+/* Botón de volver cuadrado y blanco */
 .volver{
-  color: var(--azul);
-  font-size: 13px;
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  color: var(--tinta);
+  background: var(--fondo);
+}
+
+.detalle-cuerpo{
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 18px 0 24px;
+}
+
+/* Fuera de .etiquetas el distintivo no hereda el tamaño,
+así que lo ponemos aquí */
+.detalle .oficial{
+  align-self: flex-start;
+  padding: 4px 8px;
+  font-size: 12px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  text-decoration: none;
 }
 
-.subtitulo{
+.detalle h2 {
+  margin-top: 6px;
+  font-size: 36px;
+}
+
+.subtitulo {
   color: var(--gris);
+}
+
+/* Cada dato con icono cuadrado y texto al lado */
+.fila {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--gris-claro);
+}
+
+.icono{
+  display: flex;
+  flex: 0 0 36px;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  background: var(--gris-claro);
+}
+
+.fila strong{
+  display: block;
+  font-size: 16px;
+}
+
+/* Línea con más información secundaria */
+.secundario{
+  display: block;
+  font-size: 14px;
+  color: var(--gris);
+}
+
+.detalle h3{
+  margin: 14px 0 0;
+  font-family: "Barlow Condensed", sans-serif;
+  font-size: 22px;
+  font-weight: 900;
+  line-height: 1;
+  text-transform: uppercase;
 }
 
 /* Lista de fechas sin viñetas */
 .sesiones{
   display: flex;
-  flex-direction: wrap;
+  flex-direction: column;
   gap: 6px;
   margin: 0;
   padding: 0;
-  list-style: none;
+  list-style: None;
 }
 
-
+/* Cada fecha, aparece "cancelado" si es así */
 .sesiones li{
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-}
-
-.sesiones a {
-  color: var(--azul);
 }
 
 .cancelado{
@@ -215,4 +278,31 @@ main {
   font-size: 12px;
   font-weight: 700;
   text-transform: uppercase;
+}
+
+.descripcion{
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+/* Aplicamos margen a los párrafos de la descripción */
+.descripcion p{
+  margin: 0 0 8px;
+}
+
+/* Botón para ir a la web de origen */
+.boton-enlace{
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 48px;
+  margin-top: 12px;
+  color: var(--azul);
+  border: 1px solid var(--azul);
+  font-size: 14px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  text-decoration: none;
 }
