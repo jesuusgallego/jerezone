@@ -65,13 +65,15 @@ main {
 }
 
 /* Hueco de la foto: si no hay imagen se queda en azul */
-.tarjeta-foto {
+.tarjeta-foto,
+.detalle-foto {
   aspect-ratio: 16 / 9;
-  background: var(--azul);
+  background: var(--azul)
 }
 
 /* cover recorta la imagen en vez de deformarla */
-.tarjeta-foto img {
+.tarjeta-foto img,
+.detalle-foto img {
   display: block;
   width: 100%;
   height: 100%;
@@ -85,7 +87,8 @@ main {
   padding: 12px;
 }
 
-.tarjeta h2 {
+.tarjeta h2,
+.detalle h2 {
   font-family: "Barlow Condensed", sans-serif;
   font-size: 24px;
   font-weight: 900;
@@ -143,4 +146,60 @@ main {
   color: var(--fondo);
   background: var(--azul);
   border-color: var(--azul);
+}
+
+/*Pantalla de detalle de un evento*/
+.detalle {
+  display:flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 720px;
+}
+
+/* Un poco más grande que en la tarjeta*/
+.detalle h2 {
+  font-size: 40px;
+}
+
+.volver{
+  color: var(--azul);
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  text-decoration: none;
+}
+
+.subtitulo{
+  color: var(--gris);
+}
+
+/* Lista de fechas sin viñetas */
+.sesiones{
+  display: flex;
+  flex-direction: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+
+.sesiones li{
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.sesiones a {
+  color: var(--azul);
+}
+
+.cancelado{
+  padding: 3px 6px;
+  color: var(--fondo);
+  background: var(--tinta);
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
 }
