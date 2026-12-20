@@ -1,23 +1,7 @@
 // Pinta un evento de la agenda, tal cual lo manda la API
 
 import { useState } from "react";
-
-// La fecha está en español y con la hora española
-const formatoFecha = new Intl.DateTimeFormat("es-ES", {
-    weekday: "short",
-    day: "numeric",
-    month: "short",
-    hour: "2-digit",
-    minute: "2-digit",
-    timeZone: "Europe/Madrid",
-});
-
-// El precio está en euros con el formato español, es decir, se usa
-// coma para los céntimos en vez de punto
-const formatoPrecio = new Intl.NumberFormat("es-ES", {
-    style: "currency",
-    currency: "EUR",
-});
+import { formatoFecha, formatoPrecio } from "../formato";
 
 function TarjetaEvento({evento}){
     // Las sesiones ya vienen ordenadas, así que la primera es la más cercana
