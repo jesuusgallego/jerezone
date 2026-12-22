@@ -306,3 +306,32 @@ así que lo ponemos aquí */
   letter-spacing: 0.06em;
   text-decoration: none;
 }
+
+/* Detalle de evento en móvil */
+@media (max-width: 999px){
+  /* En el móvil no hay cabecera en el detalle */
+  .cabecera-detalle{
+    display: none;
+  }
+
+  /* Sin margen para que la foto llegue a los bordes */
+  .principal-detalle{
+    padding: 0;
+  }
+
+  /* El detalle ocupa todo el ancho */
+  .detalle{
+    max-width: none;
+  }
+
+  /* Foto con el formato de dispositivo móvil */
+  .detalle-foto{
+    aspect-ratio: auto;
+    height: 250px;
+  }
+
+  /* Margen lateral del texto */
+  .detalle-cuerpo{
+    padding: 18px 16px 24px;
+  }
+}
