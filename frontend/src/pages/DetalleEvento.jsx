@@ -2,8 +2,8 @@
 import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { obtenerEvento } from "../api";
-import { fechaConHora, formatoHora, formatoPrecio } from "../formato";
-import { ArrowLeft, Calendar, Euro, ExternalLink, MapPin, Tag } from "lucide-react";
+import { fechaConHora, formatoHora, formatoPrecio, formatoDiaSemana, formatoDiaMes } from "../formato";
+import { ArrowLeft, Calendar, Euro, ExternalLink, MapPin, Repeat, Tag } from "lucide-react";
 
 function DetalleEvento(){
     // useParams lee el id de la URL, que llega como texto
@@ -43,6 +43,15 @@ function DetalleEvento(){
     // la primera
     const proxima = evento.sesiones[0];
 
+    // Si hay más de una sesión, el evento se repite
+    const seRepite = evento.sesiones.length > 1;
+
+    // Textos del recuadro negro
+    const ultima = evento.sesiones[evento.sesiones.length - 1];
+    const primerDia = formatoDiaMes.format(new Date(proxima.fecha_inicio));
+    const ultimoDia = formatoDiaMes.format(new Date(ultima.fecha_inicio));
+    const hora = formatoHora.format(new Date(proxima.fecha_inicio));
+
     // Enlace a la web de origen
     const urlOrigen = evento.sesiones.find((s) => s.url_origen)?.url_origen;
 
@@ -70,17 +79,45 @@ function DetalleEvento(){
                 <h2>{evento.titulo}</h2>
                 {evento.subtitulo && <p className="subtitulo">{evento.subtitulo}</p>}
 
-                <div className="fila">
-                    <span className="icono"><Calendar size={18} /></span>
-                    <div>
-                        <strong>{fechaConHora(proxima.fecha_inicio)}</strong>
-                        {proxima.fecha_fin && (
-                            <span className="secundario">
-                                Termina a las {formatoHora.format(new Date(proxima.fecha_fin))}
-                            </span>
-                        )}
+                {/* Con varias fechas se ve el recuadro negro, con una sola
+                se muestar una fila */}
+                {seRepite ? (
+                    <>
+                        <div className="repeticion">
+                            <Repeat size={24} strokeWidth={2.2} />
+                            <div>
+                                <strong>{evento.sesiones.length} fechas</strong>
+                                <span>Del {primerDia} al {ultimoDia} · {hora}</span>
+                            </div>
+                        </div>
+
+                        <p className="etiqueta-fechas">Próximas fechas</p>
+                        <ul className="fechas">
+                            {evento.sesiones.map((sesion, i) => {
+                                const fecha = new Date(sesion.fecha_inicio);
+                                return (
+                                    <li key={sesion.id} className={i === 0 ? "fecha-chip activa": "fecha-chip"}>
+                                        <span className="dia-semana">{formatoDiaSemana.format(fecha)}</span>
+                                        <span className="dia-mes">{formatoDiaMes.format(fecha)}</span>
+                                        {sesion.cancelado && <span className="cancelado">Cancelado</span>}
+                                    </li>
+                                );
+                            })}
+                        </ul> 
+                    </>
+                ) : (
+                    <div className="fila">
+                        <span className="icono"><Calendar size={18} /></span>
+                        <div>
+                            <strong>{fechaConHora(proxima.fecha_inicio)}</strong>
+                            {proxima.fecha_fin && (
+                                <span className="secundario">
+                                    Termina a las {formatoHora.format(new Date(proxima.fecha_fin))}
+                                </span>
+                            )}
+                        </div>
                     </div>
-                </div>
+                )}
 
                 <div className="fila">
                     <span className="icono"><MapPin size={18} /></span>
@@ -104,21 +141,6 @@ function DetalleEvento(){
                     <span className="icono"><Tag size={18} /></span>
                     <strong>{evento.categoria.nombre}</strong>
                 </div>
-
-                {/* Solo hace falta la lista si hay más de una fecha */}
-                {evento.sesiones.length > 1 && (
-                    <>
-                        <h3>Todas las fechas</h3>
-                        <ul className="sesiones">
-                            {evento.sesiones.map((sesion) => (
-                                <li key={sesion.id}>
-                                    {fechaConHora(sesion.fecha_inicio)}
-                                    {sesion.cancelado && <span className="cancelado">Cancelado</span>}
-                                </li>
-                            ))}
-                        </ul>
-                    </>
-                )}
 
                 {/* La descripción llega en HTML ya limpiado gracias a nh3 */}
                 {evento.descripcion && (

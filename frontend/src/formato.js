@@ -26,6 +26,19 @@ export const formatoHora = new Intl.DateTimeFormat("es-ES", {
     timeZone: "Europe/Madrid",
 });
 
+// Día de la semana abreviado, para los recuadros de las fechas
+export const formatoDiaSemana = new Intl.DateTimeFormat("es-ES", {
+    weekday: "short",
+    timeZone: "Europe/Madrid",
+});
+
+// Día y mes cortos, para la segunda línea de los recuadros
+export const formatoDiaMes = new Intl.DateTimeFormat("es-ES", {
+    day: "numeric",
+    month: "short",
+    timeZone: "Europe/Madrid",
+});
+
 // Dia y hora juntos
 export function fechaConHora(fechaIso){
     const fecha = new Date(fechaIso);

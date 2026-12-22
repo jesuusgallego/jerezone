@@ -254,23 +254,6 @@ así que lo ponemos aquí */
   text-transform: uppercase;
 }
 
-/* Lista de fechas sin viñetas */
-.sesiones{
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  margin: 0;
-  padding: 0;
-  list-style: None;
-}
-
-/* Cada fecha, aparece "cancelado" si es así */
-.sesiones li{
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
 .cancelado{
   padding: 3px 6px;
   color: var(--fondo);
@@ -305,6 +288,94 @@ así que lo ponemos aquí */
   text-transform: uppercase;
   letter-spacing: 0.06em;
   text-decoration: none;
+}
+
+/* Recuadro negro que avisa de que el evento se repite */
+.repeticion{
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 14px;
+  padding: 16px;
+  color: var(--fondo);
+  background: var(--tinta);
+}
+
+/* El icono no se encoge si el texto es largo */
+.repeticion svg{
+  flex: none;
+}
+
+.repeticion strong{
+  display: block;
+  font-size: 15px;
+}
+
+/* Gris claro, solo se usa sobre el fondo negro */
+.repeticion span{
+  display: block;
+  font-size: 13px;
+  color: #bdbdbd;
+}
+
+/* Texto pequeño encima de las fechas */
+.etiqueta-fechas{
+  margin-top: 10px;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--gris);
+}
+
+/* Fechas en una fila que se desliza */
+.fechas{
+  display: flex;
+  gap: 8px;
+  margin: 0;
+  padding: 0 0 4px;
+  list-style: none;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+/* Cada recuadro de fecha, con el día arriba y el número debajo */
+.fecha-chip{
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 80px;
+  padding: 8px 12px;
+  color: var(--tinta);
+  background: var(--fondo);
+  border: 1px solid var(--tinta);
+}
+
+/* La fecha marcada va en negro */
+.fecha-chip.activa{
+  color: var(--fondo);
+  background: var(--tinta);
+}
+
+.dia-semana{
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.dia-mes{
+  font-size: 17px;
+  font-weight: 700;
+}
+
+/* Aquí "Cancelado" es solo texto, porque la etiqueta negra no se
+vería sobre el recuadro marcado*/
+.fecha-chip .cancelado{
+  padding: 0;
+  color: inherit;
+  background: none;
 }
 
 /* Detalle de evento en móvil */
