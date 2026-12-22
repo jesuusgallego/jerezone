@@ -1,9 +1,9 @@
 // Pantalla con los detalles de un evento
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef, useReducer } from "react";
 import { useParams, Link } from "react-router-dom";
 import { obtenerEvento } from "../api";
 import { fechaConHora, formatoHora, formatoPrecio, formatoDiaSemana, formatoDiaMes } from "../formato";
-import { ArrowLeft, Calendar, Euro, ExternalLink, MapPin, Repeat, Tag } from "lucide-react";
+import { ArrowLeft, Calendar, Euro, ExternalLink, MapPin, Repeat, Tag, X } from "lucide-react";
 
 function DetalleEvento(){
     // useParams lee el id de la URL, que llega como texto
@@ -18,6 +18,9 @@ function DetalleEvento(){
 
     // Si la foto no carga se quita, igual que ocurre con la tarjeta
     const [ fotoRota, setFotoRota] = useState(false);
+
+    // Referencia al visor del cartel, para poder abrirlo y cerrarlo
+    const visor = useRef(null);
 
     // Pedimos el evento al cargar la pantalla
     useEffect(() => {
@@ -70,8 +73,12 @@ function DetalleEvento(){
         <article className="detalle">
             <div className="detalle-foto">
                 {evento.url_imagen && !fotoRota && (
-                    <img src={evento.url_imagen} alt={evento.texto_alt_imagen ?? ""}
-                    onError={() => setFotoRota(true)} />
+                    // La foto va dentro de un botón
+                    <button type="button" className="ver-cartel" aria-label="Ver el cartel completo"
+                    onClick={() => visor.current.showModal()}>
+                        <img src={evento.url_imagen} alt={evento.texto_alt_imagen ?? ""}
+                        onError={() => setFotoRota(true)} />
+                    </button>
                 )}
                 {/* Botón de volver a la agenda haciendo uso de link */}
                 <Link to="/" className="volver" aria-label="Volver a la agenda">
@@ -170,6 +177,16 @@ function DetalleEvento(){
                     </a>
                 )}
             </div>
+
+            {/* Visor con el cartel entero. Se cierra al pulsar en cualquier sitio */}
+            {evento.url_imagen && !fotoRota && (
+                <dialog ref={visor} className="visor" onClick={() => visor.current.close()}>
+                    <img src={evento.url_imagen} alt={evento.texto_alt_imagen ?? ""} />
+                    <button type="button" className="cerrar" aria-label="Cerrar">
+                        <X size={20} strokeWidth={2.5} />
+                    </button>
+                </dialog>
+            )}
         </article>
         
     );
