@@ -370,6 +370,11 @@ así que lo ponemos aquí */
   font-weight: 700;
 }
 
+/* Hora dentro del recuadro */
+.hora-ship{
+  font-size: 13px;
+}
+
 /* Aquí "Cancelado" es solo texto, porque la etiqueta negra no se
 vería sobre el recuadro marcado*/
 .fecha-chip .cancelado{

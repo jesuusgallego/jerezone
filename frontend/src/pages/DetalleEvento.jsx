@@ -52,6 +52,14 @@ function DetalleEvento(){
     const ultimoDia = formatoDiaMes.format(new Date(ultima.fecha_inicio));
     const hora = formatoHora.format(new Date(proxima.fecha_inicio));
 
+    // Hacemos comparación para saber si todas las sesiones son el mismo día
+    const mismoDia = primerDia === ultimoDia;
+
+    // Comparamos si empiezan todas las sesiones a la misma hora
+    const mismaHora = evento.sesiones.every(
+        (sesion) => formatoHora.format(new Date(sesion.fecha_inicio)) == hora
+    );
+
     // Enlace a la web de origen
     const urlOrigen = evento.sesiones.find((s) => s.url_origen)?.url_origen;
 
@@ -86,8 +94,11 @@ function DetalleEvento(){
                         <div className="repeticion">
                             <Repeat size={24} strokeWidth={2.2} />
                             <div>
-                                <strong>{evento.sesiones.length} fechas</strong>
-                                <span>Del {primerDia} al {ultimoDia} · {hora}</span>
+                                <strong>{evento.sesiones.length} {mismoDia ? "pases" : "fechas"}</strong>
+                                <span>
+                                    {mismoDia ? primerDia : `Del ${primerDia} al ${ultimoDia}`}
+                                    {mismaHora && ` · ${hora}`}
+                                </span>
                             </div>
                         </div>
 
@@ -99,6 +110,8 @@ function DetalleEvento(){
                                     <li key={sesion.id} className={i === 0 ? "fecha-chip activa": "fecha-chip"}>
                                         <span className="dia-semana">{formatoDiaSemana.format(fecha)}</span>
                                         <span className="dia-mes">{formatoDiaMes.format(fecha)}</span>
+                                        {/* La hora solo sale si no es la misma en todas */}
+                                        {!mismaHora && <span className="hora-chip">{formatoHora.format(fecha)}</span>}
                                         {sesion.cancelado && <span className="cancelado">Cancelado</span>}
                                     </li>
                                 );
