@@ -411,3 +411,118 @@ vería sobre el recuadro marcado*/
     padding: 18px 16px 24px;
   }
 }
+
+/* Detalle de evento en escritorio */
+@media (min-width: 1000px){
+  .principal-detalle{
+    max-width: 1280px;
+    padding: 0 40px;
+  }
+
+  /* Dos columnas: imagen a la izquierda y texto a la derecha */
+  .detalle{
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: 64px;
+    align-items: start;
+    max-width: none;
+    padding: 40px 0 80px;
+  }
+
+  /* Cartel vertical que se queda fija al hacer scroll */
+  .detalle-foto{
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    max-height: 660px;
+    position: sticky;
+    top: 24px;
+  }
+
+  .volver{
+    top: 20px;
+    left: 20px;
+  }
+
+  .detalle-cuerpo{
+    gap: 0;
+    padding: 0;
+  }
+
+  .detalle .oficial{
+    padding: 5px 10px;
+  }
+
+  .detalle h2{
+    margin: 16px 0 20px;
+    font-size: 76px;
+  }
+
+  /* Subtitulo */
+  .detalle h2:has(+ .subtitulo){
+    margin-bottom: 8px;
+  }
+
+  .subtitulo{
+    margin-bottom: 20px;
+  }
+
+  .repeticion{
+    margin-top: 0;
+  }
+
+  .repeticion strong{
+    font-size: 14px;
+  }
+
+  .repeticion span{
+    font-size: 14px;
+  }
+
+  .etiqueta-fechas{
+    margin: 20px 0 8px;
+  }
+
+  .dia-mes{
+    font-size: 18px;
+  }
+
+  /* Filas de datos */
+  .fila{
+    gap: 14px;
+    padding: 14px 0;
+  }
+
+  .icono{
+    flex: 0 0 40px;
+    width: 40px;
+    height: 40px;
+  }
+
+  .fila strong{
+    font-size: 15px;
+  }
+
+  .secundario{
+    font-size: 15px;
+  }
+
+  .detalle h3{
+    margin-top: 28px;
+    font-size: 28px;
+  }
+
+  .descripcion{
+    max-width: 60ch;
+    margin-top: 10px;
+    font-size: 17px;
+    line-height: 1.55;
+  }
+
+  .boton-enlace{
+    aling-self: flex-start;
+    height: 54px;
+    margin-top: 24px;
+    padding: 0 28px;
+    font-size: 15px;
+  }
+}
