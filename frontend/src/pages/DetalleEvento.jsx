@@ -57,7 +57,7 @@ function DetalleEvento(){
 
     // Comparamos si empiezan todas las sesiones a la misma hora
     const mismaHora = evento.sesiones.every(
-        (sesion) => formatoHora.format(new Date(sesion.fecha_inicio)) == hora
+        (sesion) => formatoHora.format(new Date(sesion.fecha_inicio)) === hora
     );
 
     // Enlace a la web de origen
