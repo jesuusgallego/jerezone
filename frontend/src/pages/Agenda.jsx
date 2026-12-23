@@ -1,11 +1,17 @@
-// Pantalla de la agenda pública: lista de eventos con filtro por categoría
+// Pantalla de la agenda pública, fila de eventos por categoría
 import { useEffect, useState } from "react";
 import { obtenerEventos } from "../api";
-import TarjetaEvento from "../components/TarjetaEvento";
+import CarrilCategoría from "../components/CarrilCategoria";
 import FiltroCategorias from "../components/FiltroCategorias";
 
 // Fecha opcional escrita en la barra de direcciones
 const desde = new URLSearchParams(window.location.search).get("desde");
+
+// Orden en el que salen las categorías
+const ORDEN_CATEGORIAS = [
+  "Zambombas", "Flamenco", "Caballos", "Música", "Teatro", "Infantil",
+  "Vino y gastronomía", "Exposiciones", "Deportes", "Otros",
+];
 
 function Agenda(){
   // null significa que la API todavía no ha contestado
@@ -16,13 +22,18 @@ function Agenda(){
   // categoría elegida
   const [categoria, setCategoria] = useState(null);
 
-  // Nombres de categoría sin repetir
-  // Mientras eventos es null usamos una lista vacía
-  const categorias = [...new Set((eventos ?? []).map((e) => e.categoria.nombre))];
+  // Categorías que tienen algún evento, ya ordenadas
+  // Mientras sea null se usa una lista vacía
+  const categorias = ORDEN_CATEGORIAS.filter((nombre) =>
+  (eventos ?? []).some((e) => e.categoria.nombre === nombre));
 
-  // Si hay una categoría elegida nos quedamos solo con esos eventos
-  const eventosVisibles = categoria ? eventos.filter((e) => e.categoria.nombre === categoria)
-    : eventos;
+  // Una fila por categoría. Si hay una seleccionada, se muestra esa
+  const carriles = categorias
+    .filter((nombre) => categoria === null || nombre === categoria)
+    .map((nombre) => ({
+      nombre,
+      eventos: eventos.filter((e) => e.categoria.nombre === nombre),
+    }));
 
   // Pedimos los eventos una vez, al cargar la pantalla
   useEffect(() => {
@@ -45,12 +56,17 @@ function Agenda(){
           />
         )}
 
-        {eventosVisibles?.length === 0 && <p>No hay próximos eventos</p>}
-        <div className="lista">
-          {eventosVisibles?.map((evento) => (
-            <TarjetaEvento key={evento.id} evento={evento} />
-          ))}
-        </div>
+        {eventos?.length === 0 && <p>No hay próximos eventos</p>}
+
+        {carriles.map((carril) => (
+          <CarrilCategoría
+            key={carril.nombre}
+            nombre={carril.nombre}
+            eventos={carril.eventos}
+            enRejilla={categoria !== null}
+            alElegir={() => setCategoria(carril.nombre)}
+          />
+        ))}
     </>
   );
 }
