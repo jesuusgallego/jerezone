@@ -1,4 +1,5 @@
 // Fila de botones para filtrar la agenda por categoria
+import "./FiltroCategorias.css"
 
 function FiltroCategorias({ categorias, seleccionada, alCambiar }){
     return (

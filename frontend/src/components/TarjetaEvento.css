@@ -1,0 +1,76 @@
+/* "Oficial" debajo de la foto */
+.tarjeta-foto .oficial{
+  margin-top: auto;
+}
+
+.tarjeta h3{
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.15;
+}
+
+/* Nombre del lugar */
+.tarjeta p{
+  margin-top: -4px;
+  color: var(--gris);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+/* Al pasar el ratón se marca la foto */
+.tarjeta-enlace:hover .tarjeta-foto,
+.tarjeta-enlace:focus-visible .tarjeta-foto{
+  outline: 3px solid var(--tinta);
+  outline-offset: -3px;
+}
+
+/* Tarjeta de evento: foto arriba y el texto debajo, sin bordes */
+.tarjeta-enlace{
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Hueco de la foto */
+.tarjeta-foto{
+  position: relative;
+  z-index: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  height: 168px;
+  padding: 8px;
+}
+
+/* Color de fondo si no hay imagen
+4n+1 significa la 1º, 5º... tarjeta de cada fila */
+.tarjeta:nth-child(4n+1) .tarjeta-foto{ background: #b5432f;}
+.tarjeta:nth-child(4n+2) .tarjeta-foto{ background: #c9a66b;}
+.tarjeta:nth-child(4n+3) .tarjeta-foto{ background: #6e1f2f;}
+.tarjeta:nth-child(4n+4) .tarjeta-foto{ background: #3a3a3a;}
+
+/* La foto ocupa todo el hueco, por debajo de las etiquetas */
+.tarjeta-foto img{
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+
+/* Tarjetas en escritorio */
+@media (min-width: 1000px){
+  .tarjeta-foto{
+    height: 254px;
+    padding: 10px;
+  }
+
+  .tarjeta h3{
+    font-size: 17px;
+  }
+
+  .tarjeta p{
+    font-size: 13px;
+  }
+}

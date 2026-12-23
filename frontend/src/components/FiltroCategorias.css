@@ -1,0 +1,29 @@
+/* Filtros: una fila con scroll horizontal en el móvil */
+.filtros {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+  overflow-x: auto;
+}
+
+.filtros button {
+  flex: none; /* que no se encojan los botones */
+  padding: 6px 12px;
+  font: inherit; /* los botones no heredan la fuente por defecto */
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--tinta);
+  background: var(--fondo);
+  border: 1px solid var(--tinta);
+  border-radius: 0;
+  cursor: pointer;
+}
+
+/* El botón elegido se pinta en azul */
+.filtros button[aria-pressed="true"] {
+  color: var(--fondo);
+  background: var(--azul);
+  border-color: var(--azul);
+}

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { formatoDiaMes, formatoHora } from "../formato";
+import "./TarjetaEvento.css"
 
 function TarjetaEvento({evento}){
     // Las sesiones ya vienen ordenadas, así que la primera es la más cercana

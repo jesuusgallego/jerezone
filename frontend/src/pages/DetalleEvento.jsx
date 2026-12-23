@@ -4,6 +4,7 @@ import { useParams, Link } from "react-router-dom";
 import { obtenerEvento } from "../api";
 import { fechaConHora, formatoHora, formatoPrecio, formatoDiaSemana, formatoDiaMes } from "../formato";
 import { ArrowLeft, Calendar, Euro, ExternalLink, MapPin, Repeat, Tag, X } from "lucide-react";
+import "./DetalleEvento.css"
 
 function DetalleEvento(){
     // useParams lee el id de la URL, que llega como texto

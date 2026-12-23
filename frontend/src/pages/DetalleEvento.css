@@ -1,0 +1,425 @@
+/* Pantalla de detalle de un evento */
+.detalle h2{
+  font-family: "Barlow Condensed", sans-serif;
+  font-weight: 900;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.detalle-foto{
+  aspect-ratio: 16 / 9;
+  background: var(--azul);
+}
+
+.detalle {
+  max-width: 720px;
+}
+
+/* position lo ponemos a relative para poner el botón de volver
+dentro de la foto */
+.detalle-foto{
+  position: relative;
+}
+
+.ver-cartel{
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+}
+
+/* Visor del cartel, sin el marco que trae dialog por defecto */
+.visor{
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-out;
+}
+
+/* Fondo oscuro detrás del visor */
+.visor::backdrop{
+  background: rgba(0, 0, 0, 0.9);
+}
+
+/* contain enseña el cartel entero, sea vertical u horizontal */
+.visor img{
+  display: block;
+  width: 90vw;
+  height: 90vh;
+  object-fit: contain;
+}
+
+/* Botón de cerrar arriba a la derecha */
+.cerrar{
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  color: var(--tinta);
+  background: var(--fondo);
+  border: 0;
+  cursor: pointer;
+}
+
+/* Botón de volver cuadrado y blanco */
+.volver{
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  color: var(--tinta);
+  background: var(--fondo);
+}
+
+.detalle-cuerpo{
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 18px 0 24px;
+}
+
+/* Fuera de .etiquetas el distintivo no hereda el tamaño,
+así que lo ponemos aquí */
+.detalle .oficial{
+  align-self: flex-start;
+  padding: 4px 8px;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.detalle h2 {
+  margin-top: 6px;
+  font-size: 36px;
+}
+
+.subtitulo {
+  color: var(--gris);
+}
+
+/* Cada dato con icono cuadrado y texto al lado */
+.fila {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--gris-claro);
+}
+
+.icono{
+  display: flex;
+  flex: 0 0 36px;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  background: var(--gris-claro);
+}
+
+.fila strong{
+  display: block;
+  font-size: 16px;
+}
+
+/* Línea con más información secundaria */
+.secundario{
+  display: block;
+  font-size: 14px;
+  color: var(--gris);
+}
+
+.detalle h3{
+  margin: 14px 0 0;
+  font-family: "Barlow Condensed", sans-serif;
+  font-size: 22px;
+  font-weight: 900;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.cancelado{
+  padding: 3px 6px;
+  color: var(--fondo);
+  background: var(--tinta);
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.descripcion{
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+/* Aplicamos margen a los párrafos de la descripción */
+.descripcion p{
+  margin: 0 0 8px;
+}
+
+/* Botón para ir a la web de origen */
+.boton-enlace{
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 48px;
+  margin-top: 12px;
+  color: var(--azul);
+  border: 1px solid var(--azul);
+  font-size: 14px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  text-decoration: none;
+}
+
+/* Recuadro negro que avisa de que el evento se repite */
+.repeticion{
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 14px;
+  padding: 16px;
+  color: var(--fondo);
+  background: var(--tinta);
+}
+
+/* El icono no se encoge si el texto es largo */
+.repeticion svg{
+  flex: none;
+}
+
+.repeticion strong{
+  display: block;
+  font-size: 15px;
+}
+
+/* Gris claro, solo se usa sobre el fondo negro */
+.repeticion span{
+  display: block;
+  font-size: 13px;
+  color: #bdbdbd;
+}
+
+/* Texto pequeño encima de las fechas */
+.etiqueta-fechas{
+  margin-top: 10px;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--gris);
+}
+
+/* Fechas en una fila que se desliza */
+.fechas{
+  display: flex;
+  gap: 8px;
+  margin: 0;
+  padding: 0 0 4px;
+  list-style: none;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+/* Cada recuadro de fecha, con el día arriba y el número debajo */
+.fecha-chip{
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 80px;
+  padding: 8px 12px;
+  color: var(--tinta);
+  background: var(--fondo);
+  border: 1px solid var(--tinta);
+}
+
+/* La fecha marcada va en negro */
+.fecha-chip.activa{
+  color: var(--fondo);
+  background: var(--tinta);
+}
+
+.dia-semana{
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.dia-mes{
+  font-size: 17px;
+  font-weight: 700;
+}
+
+/* Hora dentro del recuadro */
+.hora-chip{
+  font-size: 13px;
+}
+
+/* Aquí "Cancelado" es solo texto, porque la etiqueta negra no se
+vería sobre el recuadro marcado*/
+.fecha-chip .cancelado{
+  padding: 0;
+  color: inherit;
+  background: none;
+}
+
+/* Detalle de evento en móvil */
+@media (max-width: 999px){
+  /* En el móvil no hay cabecera en el detalle */
+  .cabecera-detalle{
+    display: none;
+  }
+
+  /* Sin margen para que la foto llegue a los bordes */
+  .principal-detalle{
+    padding: 0;
+  }
+
+  /* El detalle ocupa todo el ancho */
+  .detalle{
+    max-width: none;
+  }
+
+  /* Foto con el formato de dispositivo móvil */
+  .detalle-foto{
+    aspect-ratio: auto;
+    height: 250px;
+  }
+
+  /* Margen lateral del texto */
+  .detalle-cuerpo{
+    padding: 18px 16px 24px;
+  }
+}
+
+/* Detalle de evento en escritorio */
+@media (min-width: 1000px){
+  .principal-detalle{
+    max-width: 1280px;
+    padding: 0 40px;
+  }
+
+  /* Dos columnas: imagen a la izquierda y texto a la derecha */
+  .detalle{
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: 64px;
+    align-items: start;
+    max-width: none;
+    padding: 40px 0 80px;
+  }
+
+  /* Cartel vertical que se queda fija al hacer scroll */
+  .detalle-foto{
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    max-height: 660px;
+    position: sticky;
+    top: 24px;
+  }
+
+  .volver{
+    top: 20px;
+    left: 20px;
+  }
+
+  .detalle-cuerpo{
+    gap: 0;
+    padding: 0;
+  }
+
+  .detalle .oficial{
+    padding: 5px 10px;
+  }
+
+  .detalle h2{
+    margin: 16px 0 20px;
+    font-size: 76px;
+  }
+
+  /* Subtitulo */
+  .detalle h2:has(+ .subtitulo){
+    margin-bottom: 8px;
+  }
+
+  .subtitulo{
+    margin-bottom: 20px;
+  }
+
+  .repeticion{
+    margin-top: 0;
+  }
+
+  .repeticion strong{
+    font-size: 14px;
+  }
+
+  .repeticion span{
+    font-size: 14px;
+  }
+
+  .etiqueta-fechas{
+    margin: 20px 0 8px;
+  }
+
+  .dia-mes{
+    font-size: 18px;
+  }
+
+  /* Filas de datos */
+  .fila{
+    gap: 14px;
+    padding: 14px 0;
+  }
+
+  .icono{
+    flex: 0 0 40px;
+    width: 40px;
+    height: 40px;
+  }
+
+  .fila strong{
+    font-size: 15px;
+  }
+
+  .secundario{
+    font-size: 15px;
+  }
+
+  .detalle h3{
+    margin-top: 28px;
+    font-size: 28px;
+  }
+
+  .descripcion{
+    max-width: 60ch;
+    margin-top: 10px;
+    font-size: 17px;
+    line-height: 1.55;
+  }
+
+  .boton-enlace{
+    align-self: flex-start;
+    height: 54px;
+    margin-top: 24px;
+    padding: 0 28px;
+    font-size: 15px;
+  }
+}

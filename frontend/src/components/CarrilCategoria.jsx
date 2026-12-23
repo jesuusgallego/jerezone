@@ -1,6 +1,7 @@
 // Fila de eventos de la agenda
 import { ArrowRight } from "lucide-react";
 import TarjetaEvento from "./TarjetaEvento";
+import "./CarrilCategoria.css"
 
 function CarrilCategoria({ nombre, eventos, enRejilla, alElegir }){
     return (
