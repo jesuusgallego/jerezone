@@ -1,19 +1,28 @@
-/* Filtros: una fila con scroll horizontal en el móvil */
+/* Fila de filtros, se queda fija arriba al bajar por la agenda */
 .filtros {
+  position: sticky;
+  top: 0;
+  z-index: 2;
   display: flex;
-  gap: 8px;
-  margin-bottom: 16px;
+  justify-content: space-between;
+  gap: 4px;
+  margin: -16px -16px 16px;
+  padding: 8px 16px 12px;
   overflow-x: auto;
+  scrollbar-width: auto;
+  background: var(--fondo);
+  border-bottom: 1px solid var(--tinta);
 }
 
+/* Botones de filtros */
 .filtros button {
   flex: none; /* que no se encojan los botones */
-  padding: 6px 12px;
-  font: inherit; /* los botones no heredan la fuente por defecto */
-  font-size: 13px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  display: flex;
+  padding: 0;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
   color: var(--tinta);
   background: var(--fondo);
   border: 1px solid var(--tinta);
@@ -26,4 +35,25 @@
   color: var(--fondo);
   background: var(--azul);
   border-color: var(--azul);
+}
+
+/* La herradura es una imagen y no cambia de color con el texto, así
+que cuando su botón está elegido la pintamos de blanco */
+.filtros button[aria-pressed="true"] img{
+  filter: brightness(0) invert(1);
+}
+
+/* En el móvil la línea negra va debajo de los filtros, asi que se
+quita de la cabcera cuando hay filtros en la pantalla */
+@media (max-width: 999px){
+  body:has(.filtros) .cabecera{
+    border-bottom: 0;
+  }
+}
+
+/* En el ordenador los dejamos juntos a la izquierda. */
+@media (min-width: 1000px){
+  .filtros{
+    gap: 6px;
+  }
 }
