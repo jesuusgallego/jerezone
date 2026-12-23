@@ -138,86 +138,119 @@ tarjetas lleguen al borde */
 
 /* Ancho fijo de cada tarjeta, con esto evitamos que se encojan */
 .carril-tira .tarjeta{
-  flex: 0 0 240px;
+  flex: 0 0 140px;
+  min-width: 0;
 }
 
-/* Con una sola categoría elegida, aparece la rejilla */
+/* Con una sola categoría elegida, aparece la rejilla con dos columnas */
 .carril-rejilla{
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
 }
 
-/* Tarjeta de evento, sin esquinas redondeadas */
-.tarjeta {
-  border: 1px solid var(--tinta);
-}
-
-/* El enlace ocupa toda la tarjeta y hereda su color, además quitamos el subrayado */
-.tarjeta-enlace {
-  display: block;
+/* Tarjeta de evento: foto arriba y el texto debajo, sin bordes */
+.tarjeta-enlace{
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
   color: inherit;
   text-decoration: none;
 }
 
-/* Al pasar el ratón por encima de la tarjeta, se marca de color azul */
-.tarjeta:hover,
-.tarjeta:focus-within{
-  outline: 2px solid var(--azul);
+/* Hueco de la foto */
+.tarjeta-foto{
+  position: relative;
+  z-index: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  height: 168px;
+  padding: 8px;
 }
 
-/* Hueco de la foto: si no hay imagen se queda en azul */
-.tarjeta-foto,
-.detalle-foto {
+/* Color de fondo si no hay imagen
+4n+1 significa la 1º, 5º... tarjeta de cada fila */
+.tarjeta:nth-child(4n+1) .tarjeta-foto{ background: #b5432f;}
+.tarjeta:nth-child(4n+2) .tarjeta-foto{ background: #c9a66b;}
+.tarjeta:nth-child(4n+3) .tarjeta-foto{ background: #6e1f2f;}
+.tarjeta:nth-child(4n+4) .tarjeta-foto{ background: #3a3a3a;}
+
+/* La foto ocupa todo el hueco, por debajo de las etiquetas */
+.tarjeta-foto img{
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+
+.detalle-foto{
   aspect-ratio: 16 / 9;
-  background: var(--azul)
+  background: var(--azul);
 }
 
 /* cover recorta la imagen en vez de deformarla */
 .tarjeta-foto img,
-.detalle-foto img {
+.detalle-foto img{
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
 
-.tarjeta-texto {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 12px;
+/* Al pasar el ratón se marca la foto */
+.tarjeta-enlace:hover .tarjeta-foto,
+.tarjeta-enlace:focus-visible .tarjeta-foto{
+  outline: 3px solid var(--tinta);
+  outline-offset: -3px;
 }
 
-.tarjeta h2,
-.detalle h2 {
-  font-family: "Barlow Condensed", sans-serif;
-  font-size: 24px;
-  font-weight: 900;
-  line-height: 1;
-  text-transform: uppercase;
-}
-
-/* Categoría y distintivo de oficial */
-.etiquetas {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--gris);
+/* Etiquetas sobre la foto */
+.etiqueta{
+  padding: 3px 6px;
+  color: var(--tinta);
+  background: var(--fondo);
   font-size: 12px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
 }
 
-.oficial {
-  padding: 3px 6px;
+/* Distintivo azul */
+.oficial{
   color: var(--fondo);
   background: var(--azul);
 }
 
-.fecha {
-  font-weight: 700;
+.en-curso{
+  color: var(--fondo);
+  background: #e4002b;
+}
+
+/* "Oficial" debajo de la foto */
+.tarjeta-foto .oficial{
+  margin-top: auto;
+}
+
+.tarjeta h3{
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.15;
+}
+
+/* Nombre del lugar */
+.tarjeta p{
+  margin-top: -4px;
+  color: var(--gris);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.detalle h2{
+  font-family: "Barlow Condensed", sans-serif;
+  font-weight: 900;
+  line-height: 1;
+  text-transform: uppercase;
 }
 
 /* Filtros: una fila con scroll horizontal en el móvil */
@@ -661,5 +694,34 @@ vería sobre el recuadro marcado*/
     margin-top: 24px;
     padding: 0 28px;
     font-size: 15px;
+  }
+}
+
+/* Tarjetas en escritorio, más grandes que en móvil */
+@media (min-width: 1000px){
+  .carril-tira{
+    gap: 16px;
+  }
+
+  .carril-tira .tarjeta{
+    flex-basis: 212px;
+  }
+
+  .carril-rejilla{
+    grid-template-columns: repeat(auto-fill, minmax(212px, 1fr));
+    gap: 24px, 16px;
+  }
+
+  .tarjeta-foto{
+    height: 254px;
+    padding: 10px;
+  }
+
+  .tarjeta h3{
+    font-size: 17px;
+  }
+
+  .tarjeta p{
+    font-size: 13px;
   }
 }

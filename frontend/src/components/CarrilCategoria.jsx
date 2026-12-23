@@ -2,7 +2,7 @@
 import { ArrowRight } from "lucide-react";
 import TarjetaEvento from "./TarjetaEvento";
 
-function CarrilCategoría({ nombre, eventos, enRejilla, alElegir }){
+function CarrilCategoria({ nombre, eventos, enRejilla, alElegir }){
     return (
         <section className="carril">
             <div className="carril-cabecera">
@@ -27,4 +27,4 @@ function CarrilCategoría({ nombre, eventos, enRejilla, alElegir }){
     );
 }
 
-export default CarrilCategoría;
+export default CarrilCategoria;

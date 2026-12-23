@@ -1,7 +1,7 @@
 // Pantalla de la agenda pública, fila de eventos por categoría
 import { useEffect, useState } from "react";
 import { obtenerEventos } from "../api";
-import CarrilCategoría from "../components/CarrilCategoria";
+import CarrilCategoria from "../components/CarrilCategoria";
 import FiltroCategorias from "../components/FiltroCategorias";
 
 // Fecha opcional escrita en la barra de direcciones
@@ -59,7 +59,7 @@ function Agenda(){
         {eventos?.length === 0 && <p>No hay próximos eventos</p>}
 
         {carriles.map((carril) => (
-          <CarrilCategoría
+          <CarrilCategoria
             key={carril.nombre}
             nombre={carril.nombre}
             eventos={carril.eventos}

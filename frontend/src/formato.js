@@ -1,16 +1,6 @@
 // Formatos de fecha y precio que se usan en varias pantallas
 // Con esto conseguimos no tener que estar reutilizando código
 
-//Fecha corta para las tarjetas de la agenda
-export const formatoFecha = new Intl.DateTimeFormat("es-ES", {
-    weekday: "short",
-    day: "numeric",
-    month: "short",
-    hour: "2-digit",
-    minute: "2-digit",
-    timeZone: "Europe/Madrid",
-});
-
 // Solo el día, para el detalle
 const formatoDia = new Intl.DateTimeFormat("es-ES", {
     weekday: "long",

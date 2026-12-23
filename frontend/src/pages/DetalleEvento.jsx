@@ -1,5 +1,5 @@
 // Pantalla con los detalles de un evento
-import { useEffect, useState, useRef, useReducer } from "react";
+import { useEffect, useState, useRef } from "react";
 import { useParams, Link } from "react-router-dom";
 import { obtenerEvento } from "../api";
 import { fechaConHora, formatoHora, formatoPrecio, formatoDiaSemana, formatoDiaMes } from "../formato";

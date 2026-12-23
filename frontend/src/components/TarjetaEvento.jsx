@@ -1,21 +1,27 @@
-// Pinta un evento de la agenda, tal cual lo manda la API
+// Tarjeta de un evento: su foto y debajo el título y lugar
 
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { formatoFecha, formatoPrecio } from "../formato";
+import { formatoDiaMes, formatoHora } from "../formato";
 
 function TarjetaEvento({evento}){
     // Las sesiones ya vienen ordenadas, así que la primera es la más cercana
     const proxima = evento.sesiones[0];
-    const otrasFechas = evento.sesiones.length -1;
+    const inicio = new Date(proxima.fecha_inicio);
 
     // Si la foto no carga la quitamos
     const [fotoRota, setFotoRota] = useState(false);
 
+    // En curso: ya ha empezado y todavía no ha terminado
+    // Si no hay fecha de fin no lo podemos saber
+    const ahora = new Date();
+    const enCurso = proxima.fecha_fin !== null
+        && inicio <= ahora
+        && ahora < new Date(proxima.fecha_fin);
+
       return (
         <article className="tarjeta">
-            {/* Todo el contenido de la tarjeta es un enlace al detalle del evento.
-                Usamos el id del evento */}
+            {/* Toda la tarjeta es un enlace a la ventana de detalle */}
             <Link to={`/eventos/${evento.id}`} className="tarjeta-enlace">
                 {/* El hueco sale siempre, así todas las tarjetas quedan iguales */}
                 <div className="tarjeta-foto">
@@ -23,20 +29,14 @@ function TarjetaEvento({evento}){
                         <img src={evento.url_imagen} alt={evento.texto_alt_imagen ?? ""} loading="lazy" 
                         onError={() => setFotoRota(true)}/>
                     )}
+                    <span className="etiqueta">
+                        {formatoDiaMes.format(inicio)} · {formatoHora.format(inicio)}
+                    </span>
+                    {enCurso && <span className="etiqueta en-curso">En curso</span>}
+                    {evento.origen === "ayuntamiento" && <span className="etiqueta oficial">Oficial</span>}
                 </div>
-                <div className="tarjeta-texto">
-                    <p className="etiquetas">
-                        {evento.origen === "ayuntamiento" && <span className="oficial">Oficial</span>}
-                        <span>{evento.categoria.nombre}</span>
-                    </p>
-                    <h2>{evento.titulo}</h2>
-                    <p className="fecha">
-                        {formatoFecha.format(new Date(proxima.fecha_inicio))}
-                        {otrasFechas > 0 && ` (+${otrasFechas} más)`}
-                    </p>
-                    <p>{evento.lugar.nombre}</p>
-                    {evento.precio !== null && <p>{formatoPrecio.format(evento.precio)}</p>}
-                </div>
+                <h3>{evento.titulo}</h3>
+                <p>{evento.lugar.nombre}</p>
             </Link>
         </article>
     );
