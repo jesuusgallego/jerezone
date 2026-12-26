@@ -31,7 +31,7 @@ function BotonFiltro({nombre, Icono, activo, alPulsar}){
         // Como no hay texto, aria-label lo nombra para los
         // lectores de pantalla y title lo muestra al pasar
         // el ratón por encima
-        <button aria-label={nombre} aria-pressed={activo} onClick={alPulsar}>
+        <button aria-label={nombre} title={nombre} aria-pressed={activo} onClick={alPulsar}>
             <Icono size={20} strokeLinecap="square" strokeLinejoin="miter" aria-hidden="true" />
         </button>
     );

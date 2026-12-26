@@ -1,0 +1,20 @@
+/* Caja con los días y las categorías, se queda fija arriba */
+.barra-filtros{
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: -16px -16px 16px;
+    padding: 8px 16px 12px;
+    background: var(--fondo);
+    border-bottom: 1px solid var(--tinta);
+}
+
+/* En el móvil la línea negra va debajo de los filtros, no de la cabcera */
+@media (max-width: 999px){
+    body:has(.barra-filtros) .cabecera{
+        border-bottom: 0;
+    }
+}

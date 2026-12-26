@@ -1,17 +1,9 @@
-/* Fila de filtros, se queda fija arriba al bajar por la agenda */
+/* Fila de categorías, si no caben se deslizan sin enseñar la barra */
 .filtros {
-  position: sticky;
-  top: 0;
-  z-index: 2;
   display: flex;
-  justify-content: space-between;
-  gap: 4px;
-  margin: -16px -16px 16px;
-  padding: 8px 16px 12px;
+  gap: 6px;
   overflow-x: auto;
-  scrollbar-width: auto;
-  background: var(--fondo);
-  border-bottom: 1px solid var(--tinta);
+  scrollbar-width: none;
 }
 
 /* Botones de filtros */
@@ -41,19 +33,4 @@
 que cuando su botón está elegido la pintamos de blanco */
 .filtros button[aria-pressed="true"] img{
   filter: brightness(0) invert(1);
-}
-
-/* En el móvil la línea negra va debajo de los filtros, asi que se
-quita de la cabcera cuando hay filtros en la pantalla */
-@media (max-width: 999px){
-  body:has(.filtros) .cabecera{
-    border-bottom: 0;
-  }
-}
-
-/* En el ordenador los dejamos juntos a la izquierda. */
-@media (min-width: 1000px){
-  .filtros{
-    gap: 6px;
-  }
 }

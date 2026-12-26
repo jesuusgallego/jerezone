@@ -1,8 +1,11 @@
 // Pantalla de la agenda pública, fila de eventos por categoría
 import { useEffect, useState } from "react";
 import { obtenerEventos } from "../api";
+import { calcularRango, filtrarPorRango } from "../dias";
 import CarrilCategoria from "../components/CarrilCategoria";
 import FiltroCategorias from "../components/FiltroCategorias";
+import SelectorDias from "../components/SelectorDias";
+import "./Agenda.css";
 
 // Fecha opcional escrita en la barra de direcciones
 const desde = new URLSearchParams(window.location.search).get("desde");
@@ -18,22 +21,38 @@ function Agenda(){
   const [eventos, setEventos] = useState(null);
   const [error, setError] = useState("");
 
+  // Botón de día elegido, al entrar se ve lo de día de hoy
+  const [dia, setDia] = useState("Hoy");
+
   // null significa todas las categorías; si no es asi, el nombre de la
   // categoría elegida
   const [categoria, setCategoria] = useState(null);
 
+  // EL momento actual. Si hay fecha en la barra, hacemos como
+  // si fuera ese día
+  const ahora = desde ? new Date(`${desde}T00:00`) : new Date();
+
+  // Eventos de los días elegidos. Categorías y filas salen de aquí
+  const delDia = filtrarPorRango(eventos ?? [], calcularRango(dia, ahora));
+
   // Categorías que tienen algún evento, ya ordenadas
-  // Mientras sea null se usa una lista vacía
   const categorias = ORDEN_CATEGORIAS.filter((nombre) =>
-  (eventos ?? []).some((e) => e.categoria.nombre === nombre));
+    delDia.some((e) => e.categoria.nombre === nombre));
 
   // Una fila por categoría. Si hay una seleccionada, se muestra esa
   const carriles = categorias
     .filter((nombre) => categoria === null || nombre === categoria)
     .map((nombre) => ({
       nombre,
-      eventos: eventos.filter((e) => e.categoria.nombre === nombre),
+      eventos: delDia.filter((e) => e.categoria.nombre === nombre),
     }));
+
+  // Al cambiar de día volvermos a "Todas", porque la categoría elegida
+  // puede que no tenga eventos ese día
+  function cambiarDia(nuevoDia){
+    setDia(nuevoDia);
+    setCategoria(null);
+  }
 
   // Pedimos los eventos una vez, al cargar la pantalla
   useEffect(() => {
@@ -49,14 +68,17 @@ function Agenda(){
 
         {/* Los botones solo salen cuando ya hay eventos */}
         {eventos && (
-          <FiltroCategorias
-            categorias={categorias}
-            seleccionada={categoria}
-            alCambiar={setCategoria}
-          />
+          <div className="barra-filtros">
+            <SelectorDias seleccionado={dia} alCambiar={cambiarDia} />
+            <FiltroCategorias
+              categorias={categorias}
+              seleccionada={categoria}
+              alCambiar={setCategoria}
+            />
+          </div>
         )}
-
-        {eventos?.length === 0 && <p>No hay próximos eventos</p>}
+        
+        {eventos && delDia.length === 0 && <p>No hay eventos en la fecha seleccionada</p>}
 
         {carriles.map((carril) => (
           <CarrilCategoria
