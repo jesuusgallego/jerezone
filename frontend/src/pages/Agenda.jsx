@@ -1,14 +1,11 @@
 // Pantalla de la agenda pública, fila de eventos por categoría
 import { useEffect, useState } from "react";
 import { obtenerEventos } from "../api";
-import { calcularRango, filtrarPorRango } from "../dias";
+import { calcularRango, filtrarPorRango, momentoActual, DESDE } from "../dias";
 import CarrilCategoria from "../components/CarrilCategoria";
 import FiltroCategorias from "../components/FiltroCategorias";
 import SelectorDias from "../components/SelectorDias";
 import "./Agenda.css";
-
-// Fecha opcional escrita en la barra de direcciones
-const desde = new URLSearchParams(window.location.search).get("desde");
 
 // Orden en el que salen las categorías
 const ORDEN_CATEGORIAS = [
@@ -30,7 +27,7 @@ function Agenda(){
 
   // EL momento actual. Si hay fecha en la barra, hacemos como
   // si fuera ese día
-  const ahora = desde ? new Date(`${desde}T00:00`) : new Date();
+  const ahora = momentoActual();
 
   // Eventos de los días elegidos. Categorías y filas salen de aquí
   const delDia = filtrarPorRango(eventos ?? [], calcularRango(dia, ahora));
@@ -56,7 +53,7 @@ function Agenda(){
 
   // Pedimos los eventos una vez, al cargar la pantalla
   useEffect(() => {
-    obtenerEventos(desde)
+    obtenerEventos(DESDE)
     .then(setEventos)
     .catch(() => setError("No se han podido cargar los eventos"));
   }, []);

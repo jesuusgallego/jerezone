@@ -3,6 +3,21 @@
 // Los textos de los botones, en el orden en que salen
 export const OPCIONES_DIA = ["Hoy", "Mañana", "Finde", "7 días"];
 
+// Fecha opcional de la barra de direcciones, para probar con datos antiguos
+// Se lee una sola vez al abrir la web, así no se pierde al cambiar de pantalla
+export const DESDE = new URLSearchParams(window.location.search).get("desde");
+
+// El momento actual, o el día que hayamos escrito en la barra
+export function momentoActual(){
+    return DESDE ? new Date(`${DESDE}T00:00`) : new Date();
+}
+
+// Una sesión sigue en pie si todavía no ha terminado en ese momento
+// Si no hay fecha de fin usamos la de inicio
+export function noHaTerminado(sesion, momento){
+    return new Date(sesion.fecha_fin ?? sesion.fecha_inicio) >= momento;
+}
+
 // Devuelve el principio y el final del rango elegido
 export function calcularRango(opcion, ahora){
     // Las 00:00 del dia n del intervalo
@@ -45,8 +60,7 @@ export function filtrarPorRango(eventos, {inicio, fin}){
         // Una sesión entra si empieza antes de que acabe el rango
         // y termina después de que empiece
         sesiones: evento.sesiones.filter((s) =>
-        new Date(s.fecha_inicio) < fin &&
-        new Date(s.fecha_fin ?? s.fecha_inicio) >= inicio),
+        new Date(s.fecha_inicio) < fin && noHaTerminado(s, inicio)),
     }))
     // Fuera se quedan los eventos que no tienen sesiones
     .filter((evento) => evento.sesiones.length > 0)

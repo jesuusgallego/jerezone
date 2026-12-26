@@ -160,6 +160,18 @@ así que lo ponemos aquí */
   text-transform: uppercase;
 }
 
+/* Aviso de evento cancelado o ya pasado */
+  .aviso{
+    margin: 8px 0;
+    padding: 12px 16px;
+    color: var(--fondo);
+    background: var(--tinta);
+    font-size: 14px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
 .descripcion{
   font-size: 15px;
   line-height: 1.5;

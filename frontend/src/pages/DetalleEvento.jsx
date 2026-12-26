@@ -4,6 +4,7 @@ import { useParams, Link } from "react-router-dom";
 import { obtenerEvento } from "../api";
 import { fechaConHora, formatoHora, formatoPrecio, formatoDiaSemana, formatoDiaMes } from "../formato";
 import { ArrowLeft, Calendar, Euro, ExternalLink, MapPin, Repeat, Tag, X } from "lucide-react";
+import { momentoActual, noHaTerminado } from "../dias";
 import "./DetalleEvento.css"
 
 function DetalleEvento(){
@@ -43,15 +44,30 @@ function DetalleEvento(){
         );
     }
 
-    // Las sesiones vienen ordenadas ascendentemente, la más próxima es
-    // la primera
-    const proxima = evento.sesiones[0];
+    // Sesiones que todavía no han terminado
+    const ahora = momentoActual();
+    const pendientes = evento.sesiones.filter((s) => noHaTerminado(s, ahora));
+
+    // Si no queda ninguna, el evento ya pasó y enseñamos las que tuvo
+    const mostradas = pendientes.length > 0 ? pendientes : evento.sesiones;
+
+    // Las que no están canceladas. Si lo están todas, el evento está cancelado
+    const activas = mostradas.filter((s) => !s.cancelado);
+    const validas = activas.length > 0 ? activas : mostradas;
+
+    // Las sesiones vienen ordenadas, así que la primera es la más cercana
+    const proxima = validas[0];
 
     // Si hay más de una sesión, el evento se repite
-    const seRepite = evento.sesiones.length > 1;
+    const seRepite = mostradas.length > 1;
+
+    // Aviso de arriba, vacío si todo va con normalidad
+    let aviso = "";
+    if (pendientes.length === 0) aviso = "Este evento ya ha concluido";
+    if (activas.length === 0) aviso = "Evento cancelado";
 
     // Textos del recuadro negro
-    const ultima = evento.sesiones[evento.sesiones.length - 1];
+    const ultima = validas[validas.length - 1];
     const primerDia = formatoDiaMes.format(new Date(proxima.fecha_inicio));
     const ultimoDia = formatoDiaMes.format(new Date(ultima.fecha_inicio));
     const hora = formatoHora.format(new Date(proxima.fecha_inicio));
@@ -60,7 +76,7 @@ function DetalleEvento(){
     const mismoDia = primerDia === ultimoDia;
 
     // Comparamos si empiezan todas las sesiones a la misma hora
-    const mismaHora = evento.sesiones.every(
+    const mismaHora = validas.every(
         (sesion) => formatoHora.format(new Date(sesion.fecha_inicio)) === hora
     );
 
@@ -95,6 +111,8 @@ function DetalleEvento(){
                 <h2>{evento.titulo}</h2>
                 {evento.subtitulo && <p className="subtitulo">{evento.subtitulo}</p>}
 
+                {aviso && <p className="aviso">{aviso}</p>}
+
                 {/* Con varias fechas se ve el recuadro negro, con una sola
                 se muestar una fila */}
                 {seRepite ? (
@@ -102,7 +120,12 @@ function DetalleEvento(){
                         <div className="repeticion">
                             <Repeat size={24} strokeWidth={2.2} />
                             <div>
-                                <strong>{evento.sesiones.length} {mismoDia ? "pases" : "fechas"}</strong>
+                                <strong>
+                                    {validas.length}{" "}
+                                    {mismoDia
+                                        ? (validas.length === 1 ? "pase" : "pases")
+                                        : (validas.length === 1 ? "fecha" : "fechas")}
+                                </strong>
                                 <span>
                                     {mismoDia ? primerDia : `Del ${primerDia} al ${ultimoDia}`}
                                     {mismaHora && ` · ${hora}`}
@@ -110,12 +133,14 @@ function DetalleEvento(){
                             </div>
                         </div>
 
-                        <p className="etiqueta-fechas">Próximas fechas</p>
+                        <p className="etiqueta-fechas">
+                            {pendientes.length > 0 ? "Próximas fechas" : "Fechas"}
+                        </p>
                         <ul className="fechas">
-                            {evento.sesiones.map((sesion, i) => {
+                            {mostradas.map((sesion) => {
                                 const fecha = new Date(sesion.fecha_inicio);
                                 return (
-                                    <li key={sesion.id} className={i === 0 ? "fecha-chip activa": "fecha-chip"}>
+                                    <li key={sesion.id} className={sesion.id === proxima.id ? "fecha-chip activa": "fecha-chip"}>
                                         <span className="dia-semana">{formatoDiaSemana.format(fecha)}</span>
                                         <span className="dia-mes">{formatoDiaMes.format(fecha)}</span>
                                         {/* La hora solo sale si no es la misma en todas */}
