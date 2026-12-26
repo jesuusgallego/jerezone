@@ -1,0 +1,37 @@
+/* Línea "Desde ahora" */
+.linea-fecha{
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 24px;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+
+/* Recuadro gris con el reloj y el texto en azul */
+.linea-momento{
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    color: var(--azul);
+    background: var(--gris-claro);
+}
+
+.linea-dia{
+    color: var(--gris);
+}
+
+/* En escritorio hay un poco más de aire */
+@media (min-width: 1000px){
+    .linea-fecha{
+        gap: 10px;
+        margin-bottom: 28px;
+    }
+
+    .linea-momento{
+        padding: 6px 12px;
+    }
+}

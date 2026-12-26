@@ -68,3 +68,44 @@ export function filtrarPorRango(eventos, {inicio, fin}){
     .sort((a, b) =>
         new Date(a.sesiones[0].fecha_inicio) - new Date(b.sesiones[0].fecha_inicio));
 }
+
+// Formatos de la línea que dice qué días se están viendo. No llevan
+// zona horaria porque el rango también se calcula con la hora del dispositivo
+const horaLocal = new Intl.DateTimeFormat("es-ES", {hour: "2-digit", minute: "2-digit"});
+const semanaLocal = new Intl.DateTimeFormat("es-ES", {weekday: "long"});
+const diaMesLocal = new Intl.DateTimeFormat("es-ES", {day: "numeric", month: "short"});
+
+// Por ejemplo "viernes 25 abr"
+function conDiasSemana(fecha){
+    return `${semanaLocal.format(fecha)} ${diaMesLocal.format(fecha)}`;
+}
+
+// Por ejemplo "26 y 27 abr" o, si cambia el mes, "31 may y 1 jun"
+function dosFechas(primera, union, ultima){
+    // Dentro del mismo mes, el mes se escribe una sola vez
+    const mismoMes = primera.getMonth() === ultima.getMonth();
+    const comienzo = mismoMes ? primera.getDate() : diaMesLocal.format(primera);
+    return `${comienzo} ${union} ${diaMesLocal.format(ultima)}`;
+}
+
+// Textos que explican el rango elegido: desde cuándo y qué fecha es
+export function describirRango(opcion, {inicio, fin}){
+    // fin son 00:00 del día de después, así que el último es el anterior
+    const ultimo = new Date(fin.getFullYear(), fin.getMonth(), fin.getDate() - 1);
+
+    if(opcion === "Hoy"){
+        return {momento: `Desde ahora · ${horaLocal.format(inicio)}`, fecha: conDiasSemana(inicio)};
+    }
+
+    if (opcion === "Mañana"){
+        return {momento: "Desde las 00:00", fecha: conDiasSemana(inicio)};
+    }
+
+    if (opcion === "Finde"){
+        // El sábado es el día antes del último, aunque hoy ya sea domingo
+        const sabado = new Date(ultimo.getFullYear(), ultimo.getMonth(), ultimo.getDate() - 1);
+        return {momento: "Sábado y domingo", fecha: dosFechas(sabado, "y", ultimo)};
+    }
+
+    return { momento: "Próximos 7 días", fecha: dosFechas(inicio, "al", ultimo)};
+}

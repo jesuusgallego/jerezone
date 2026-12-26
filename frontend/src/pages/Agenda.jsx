@@ -1,10 +1,11 @@
 // Pantalla de la agenda pública, fila de eventos por categoría
 import { useEffect, useState } from "react";
 import { obtenerEventos } from "../api";
-import { calcularRango, filtrarPorRango, momentoActual, DESDE } from "../dias";
+import { calcularRango, filtrarPorRango, momentoActual, DESDE, describirRango } from "../dias";
 import CarrilCategoria from "../components/CarrilCategoria";
 import FiltroCategorias from "../components/FiltroCategorias";
 import SelectorDias from "../components/SelectorDias";
+import LineaFecha from "../components/LineaFecha";
 import "./Agenda.css";
 
 // Orden en el que salen las categorías
@@ -29,8 +30,14 @@ function Agenda(){
   // si fuera ese día
   const ahora = momentoActual();
 
-  // Eventos de los días elegidos. Categorías y filas salen de aquí
-  const delDia = filtrarPorRango(eventos ?? [], calcularRango(dia, ahora));
+  // Principio y final de los días elegidos
+  const rango = calcularRango(dia, ahora);
+
+  // Eventos de esos días. Categorías y filas salen de aquí
+  const delDia = filtrarPorRango(eventos ?? [], rango);
+
+  // Textos de la línea "Desde ahora"
+  const {momento, fecha} = describirRango(dia, rango);
 
   // Categorías que tienen algún evento, ya ordenadas
   const categorias = ORDEN_CATEGORIAS
@@ -79,6 +86,9 @@ function Agenda(){
 
             {/* Las filas de eventos */}
             <div>
+              {/* Qué días estamos viendo */}
+              <LineaFecha momento={momento} fecha={fecha} />
+
               {delDia.length === 0 && <p>No hay eventos en la fecha seleccionada</p>}
 
               {carriles.map((carril) => (
