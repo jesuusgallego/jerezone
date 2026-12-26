@@ -36,16 +36,16 @@ function Agenda(){
   const delDia = filtrarPorRango(eventos ?? [], calcularRango(dia, ahora));
 
   // Categorías que tienen algún evento, ya ordenadas
-  const categorias = ORDEN_CATEGORIAS.filter((nombre) =>
-    delDia.some((e) => e.categoria.nombre === nombre));
-
-  // Una fila por categoría. Si hay una seleccionada, se muestra esa
-  const carriles = categorias
-    .filter((nombre) => categoria === null || nombre === categoria)
+  const categorias = ORDEN_CATEGORIAS
     .map((nombre) => ({
       nombre,
       eventos: delDia.filter((e) => e.categoria.nombre === nombre),
-    }));
+    }))
+    .filter((c) => c.eventos.length > 0);
+
+  // Filas que se pintan: todas, o solo la de la categoría elegida
+  const carriles = categorias.filter(
+    (c) => categoria === null || c.nombre === categoria);
 
   // Al cambiar de día volvermos a "Todas", porque la categoría elegida
   // puede que no tenga eventos ese día
@@ -68,27 +68,34 @@ function Agenda(){
 
         {/* Los botones solo salen cuando ya hay eventos */}
         {eventos && (
-          <div className="barra-filtros">
-            <SelectorDias seleccionado={dia} alCambiar={cambiarDia} />
-            <FiltroCategorias
-              categorias={categorias}
-              seleccionada={categoria}
-              alCambiar={setCategoria}
-            />
+          <div className="agenda">
+            {/* Días y categorías. En el móvil van juntos arriba */}
+            <div className="barra-filtros">
+              <SelectorDias seleccionado={dia} alCambiar={cambiarDia} />
+              <FiltroCategorias
+                categorias={categorias}
+                total={delDia.length}
+                seleccionada={categoria}
+                alCambiar={setCategoria}
+              />
+            </div>
+
+            {/* Las filas de eventos */}
+            <div>
+              {delDia.length === 0 && <p>No hay eventos en la fecha seleccionada</p>}
+
+              {carriles.map((carril) => (
+                <CarrilCategoria
+                  key={carril.nombre}
+                  nombre={carril.nombre}
+                  eventos={carril.eventos}
+                  enRejilla={categoria !== null}
+                  alElegir={() => setCategoria(carril.nombre)}
+                />
+              ))}
+            </div>
           </div>
         )}
-        
-        {eventos && delDia.length === 0 && <p>No hay eventos en la fecha seleccionada</p>}
-
-        {carriles.map((carril) => (
-          <CarrilCategoria
-            key={carril.nombre}
-            nombre={carril.nombre}
-            eventos={carril.eventos}
-            enRejilla={categoria !== null}
-            alElegir={() => setCategoria(carril.nombre)}
-          />
-        ))}
     </>
   );
 }

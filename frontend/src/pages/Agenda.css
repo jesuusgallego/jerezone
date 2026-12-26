@@ -18,3 +18,31 @@
         border-bottom: 0;
     }
 }
+
+/* En escritorio: días arriba, categorías a la izquierda y filas al lado */
+@media (min-width: 1000px){
+    .agenda{
+        display: grid;
+        grid-template-columns: 240px minmax(0, 1fr);
+        gap: 32px 48px;
+        /* Sin esto el lateral se estira y no puede quedarse fijo */
+        align-items: start;
+    }
+
+    /* La caja desaparece y sus dos hijos pasan a colocarse en la rejilla */
+    .barra-filtros{
+        display: contents;
+    }
+
+    /* Los días ocupan las dos columnas, a la derecha */
+    .dias{
+        grid-column: 1 / -1;
+        justify-content: flex-end;
+    }
+
+    /* El lateral acompaña al bajar por la página */
+    .agenda .filtros{
+        position: sticky;
+        top: 16px;
+    }
+}
