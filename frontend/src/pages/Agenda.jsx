@@ -73,6 +73,11 @@ function Agenda(){
         {/* Los botones solo salen cuando ya hay eventos */}
         {eventos && (
           <div className="agenda">
+            {/* Título grande, solo se ve en escritorio */}
+            <div className="titulo-agenda">
+              <p>Agenda de Jerez</p>
+              <h2>Qué hacer en Jerez</h2>
+            </div>
             {/* Días y categorías. En el móvil van juntos arriba */}
             <div className="barra-filtros">
               <SelectorDias seleccionado={dia} alCambiar={cambiarDia} />

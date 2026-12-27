@@ -83,3 +83,27 @@ main {
   color: var(--fondo);
   background: #e4002b;
 }
+
+/* Cabecera y contenido en escritorio */
+@media (min-width: 1000px){
+  .cabecera{
+    display: flex;
+    align-items: center;
+    height: 77px;
+    padding: 0 max(40px, calc((100% - 1200px) / 2));
+  }
+
+  .cabecera img{
+    width: 150px;
+  }
+
+  /* El texto de debajo del logo es del móvil */
+  .cabecera p{
+    display: none;
+  }
+
+  main{
+    max-width: 1280px;
+    padding: 16px 40px 72px;
+  }
+}

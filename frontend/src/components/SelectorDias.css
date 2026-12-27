@@ -25,3 +25,11 @@
     color: var(--fondo);
     background: var(--tinta);
 }
+
+/* En escritorio los botones son un poco más grandes */
+@media (min-width: 1000px){
+    .dias button{
+        height: 36px;
+        padding: 0 16px;
+    }
+}

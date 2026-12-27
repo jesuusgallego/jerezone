@@ -12,6 +12,11 @@
     border-bottom: 1px solid var(--tinta);
 }
 
+/* El título grande solo sale en escritorio */
+.titulo-agenda{
+    display: none;
+}
+
 /* En el móvil la línea negra va debajo de los filtros, no de la cabcera */
 @media (max-width: 999px){
     body:has(.barra-filtros) .cabecera{
@@ -34,10 +39,46 @@
         display: contents;
     }
 
-    /* Los días ocupan las dos columnas, a la derecha */
+    /* El título ya trae su propio margen de arriba */
+    main:has(.agenda){
+        padding-top: 0;
+    }
+
+    /* Título y días comparten la primera fila de la rejilla */
+    .titulo-agenda,
     .dias{
         grid-column: 1 / -1;
-        justify-content: flex-end;
+        grid-row: 1;
+    }
+
+    .titulo-agenda{
+        display: block;
+        padding: 36px 0 28px;
+        border-image: linear-gradient(var(--tinta), var(--tinta)) 0 0 1 0 / 0 0 1px 0 / 0 100vw;
+    }
+
+    .titulo-agenda p{
+        margin-bottom: 8px;
+        color: var(--azul);
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+    }
+
+    .titulo-agenda h2{
+        font-family: "Barlow Condensed", sans-serif;
+        font-size: 64px;
+        font-weight: 900;
+        line-height: 1;
+        text-transform: uppercase;
+    }
+
+    /* Los días aparecen abajo a la derecha y a la altura del título */
+    .dias{
+        justify-self: end;
+        align-self: end;
+        margin-bottom: 28px;
     }
 
     /* El lateral acompaña al bajar por la página */
