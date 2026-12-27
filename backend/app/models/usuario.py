@@ -25,8 +25,11 @@ class Usuario(Base):
     # NO guardamos la contraseña tal cual, sino su hash (una versión cifrada que no se puede deshacer).
     # Así, si se filtrase la base de datos, no se verían las contraseñas reales.
     hash_contrasena: Mapped[str] = mapped_column(String(255))
-    # Nombre que se muestra del usuario.
+    # Nombre del usuario o nombre del local si se trata de un organizador.
     nombre: Mapped[str] = mapped_column(String(100))
+    # Tipo de local. Solo es rellenado por los organizadores, en los
+    # demás usuarios queda vacío
+    tipo_organizador: Mapped[str | None] = mapped_column(String(50))
     # Rol del usuario. Lo guardamos como texto con un CHECK que solo deja meter valores válidos (ver las opciones de Enum de abajo).
     rol: Mapped[Rol] = mapped_column(
         Enum(
