@@ -1,22 +1,49 @@
 # JereZone
 
-Agenda de eventos de Jerez de la Frontera. La aplicación reúne en un solo sitio los eventos que publica el Ayuntamiento (que se importan de su JSON) y, más adelante, los que publiquen los organizadores.
+Agenda de eventos de Jerez de la Frontera, pensada para el móvil y sin instalar nada. La idea es juntar en un solo sitio los eventos del Ayuntamiento y los de organizadores privados (peñas, tabancos, bodegas, grupos…).
 
 Proyecto del **Trabajo Fin de Grado** de Ingeniería Informática (Escuela Superior de Ingeniería, Universidad de Cádiz).
+
+- **Web publicada:** <https://jerezone.netlify.app>
+- **Prototipo de diseño:** [móvil](https://jesuusgallego.github.io/jerezone/) · [escritorio](https://jesuusgallego.github.io/jerezone/escritorio.html)
 
 ---
 
 ## Índice
 
-1. [Tecnologías y por qué se usan](#tecnologías-y-por-qué-se-usan)
-2. [Estructura del repositorio](#estructura-del-repositorio)
-3. [Modelo de datos](#modelo-de-datos)
-4. [Importador de eventos del Ayuntamiento](#importador-de-eventos-del-ayuntamiento)
-5. [Puesta en marcha](#puesta-en-marcha)
-6. [Variables de entorno](#variables-de-entorno)
-7. [Endpoints actuales](#endpoints-actuales)
-8. [Seguridad](#seguridad)
-9. [Despliegue](#despliegue)
+1. [Estado actual](#estado-actual)
+2. [Tecnologías y por qué se usan](#tecnologías-y-por-qué-se-usan)
+3. [Estructura del repositorio](#estructura-del-repositorio)
+4. [Modelo de datos](#modelo-de-datos)
+5. [Importador de eventos del Ayuntamiento](#importador-de-eventos-del-ayuntamiento)
+6. [Cuentas y sesión](#cuentas-y-sesión)
+7. [Puesta en marcha](#puesta-en-marcha)
+8. [Variables de entorno](#variables-de-entorno)
+9. [Endpoints](#endpoints)
+10. [Seguridad](#seguridad)
+11. [Despliegue](#despliegue)
+12. [Limitaciones y pendiente](#limitaciones-y-pendiente)
+
+---
+
+## Estado actual
+
+| Parte | Estado |
+|---|---|
+| Importación de eventos del Ayuntamiento | Hecha, probada con un JSON de ejemplo |
+| Agenda pública (móvil y escritorio) | Hecha |
+| Detalle de evento (móvil y escritorio) | Hecho |
+| Cuentas: registro, login y sesión | Hecho en la API, **faltan las pantallas** |
+| Zona del organizador (publicar eventos) | Pendiente |
+| Administración, IA y notificaciones | Pendiente |
+
+### Qué se puede hacer en la web
+
+- Ver los eventos en **filas por categoría**, con flechas para pasarlas en escritorio.
+- Filtrar por día: **Hoy, Mañana, Finde o 7 días**, con una línea que dice qué fechas se están viendo.
+- Filtrar por **categoría** (en escritorio, en un lateral con el número de eventos). Solo salen las categorías que tienen algún evento.
+- Distinguir los eventos **Oficiales** (del Ayuntamiento) y los que están **En curso**.
+- Entrar en el **detalle** de un evento: próximas fechas, lugar, precio, descripción, cartel a pantalla completa, enlace a jerez.es y aviso si está cancelado o ya ha terminado.
 
 ---
 
@@ -24,38 +51,36 @@ Proyecto del **Trabajo Fin de Grado** de Ingeniería Informática (Escuela Super
 
 ### Backend (`backend/`)
 
-| Tecnología | Para qué se usa | Por qué esta y no otra |
+| Tecnología | Para qué se usa | Por qué |
 |---|---|---|
-| **Python 3.11+** | Lenguaje del backend | Es el lenguaje que mejor conozco para datos y APIs, y tiene librerías muy buenas para validar y limpiar datos. Se pide 3.11 o superior porque se usa `StrEnum`. |
-| **FastAPI** | Framework de la API REST | Es rápido, usa tipos de Python y genera solo la documentación interactiva (`/docs`). Tiene muy poco código repetido comparado con otros frameworks. |
-| **Uvicorn** | Servidor que ejecuta FastAPI | Es el servidor ASGI recomendado para FastAPI. Con `--reload` se reinicia al guardar cambios. |
-| **SQLAlchemy 2** | ORM (tablas como clases de Python) | Permite trabajar con la base de datos sin escribir SQL a mano. |
-| **psycopg 3** | Driver de PostgreSQL | Es el driver moderno y oficial de PostgreSQL para Python. |
-| **Alembic** | Migraciones de la base de datos | Guarda la historia de los cambios del esquema como código versionado en Git, así cualquiera puede crear la BD igual con un solo comando. |
-| **Pydantic + pydantic-settings** | Validar datos y leer el `.env` | Valida que el JSON del Ayuntamiento tiene los campos y tipos esperados (si cambia el formato, falla al leerlo y no al guardar datos corruptos). También lee la configuración con comprobación de tipos. |
-| **nh3** | Limpiar el HTML de las descripciones | Las descripciones vienen en HTML de una fuente externa. nh3 deja solo las etiquetas permitidas y evita ataques XSS. |
+| **Python 3.11+** | Lenguaje del backend | Lo conozco bien y viene bien para la futura parte de IA. Hace falta 3.11 por `StrEnum` y `datetime.UTC`. |
+| **FastAPI + Uvicorn** | API REST y servidor que la ejecuta | Valida los datos con los tipos de Python y genera sola la documentación (`/docs`). |
+| **SQLAlchemy 2 + psycopg 3** | Acceso a la base de datos | Las tablas se manejan como clases, sin escribir SQL a mano. |
+| **Alembic** | Migraciones | Los cambios del esquema quedan versionados en Git y la BD se crea igual en cualquier sitio. |
+| **Pydantic + pydantic-settings** | Validar datos y leer el `.env` | Si algo no tiene el formato esperado, falla antes de llegar a la BD. |
+| **nh3** | Limpiar el HTML de las descripciones | Vienen de una fuente externa y así se evitan ataques XSS. |
+| **httpx** | Descargar el JSON del Ayuntamiento | Cliente HTTP sencillo, con tiempo máximo de espera. |
+| **pwdlib (Argon2)** | Guardar las contraseñas | Argon2 es un algoritmo pensado para contraseñas y pwdlib trae unos ajustes seguros. |
+| **PyJWT** | Token de sesión | La sesión va en el propio token y no hace falta guardarla en la BD. |
 
 ### Base de datos
 
 | Tecnología | Para qué se usa | Por qué |
 |---|---|---|
-| **PostgreSQL 16** | Base de datos principal | Es una base de datos relacional robusta y gratuita. Los eventos, sesiones, lugares y usuarios tienen relaciones claras, y Postgres maneja bien las fechas con zona horaria. |
-| **Docker Compose** | Levantar PostgreSQL en un contenedor | No hace falta instalar Postgres en el ordenador y todos usamos la misma versión. Los datos se guardan en un volumen (`pgdata`), así que no se pierden al apagar el contenedor. |
+| **PostgreSQL 16** | Base de datos | Los datos están muy relacionados, es gratuita y maneja bien las fechas con zona horaria. |
+| **Docker Compose** | Levantar PostgreSQL en local | No hay que instalarlo en el ordenador. |
 
 ### Frontend (`frontend/`)
 
 | Tecnología | Para qué se usa | Por qué |
 |---|---|---|
-| **React 19** | Interfaz de usuario | Permite dividir la web en componentes reutilizables y es una de las librerías con más documentación y comunidad. |
-| **Vite** | Servidor de desarrollo y empaquetado | Arranca casi al instante y recarga la página al guardar (HMR). Es la herramienta recomendada hoy para proyectos nuevos de React. |
-| **ESLint** | Revisión del código JavaScript | Detecta errores y malas prácticas antes de ejecutar (incluye reglas para hooks de React). |
+| **React 19** | Interfaz | Permite dividir la web en componentes reutilizables. |
+| **React Router** | Cambiar de pantalla | Cada evento tiene su propia URL sin recargar la web. |
+| **lucide-react** | Iconos | Iconos en componentes, con el mismo estilo todos. |
+| **Vite** | Desarrollo y compilación | Arranca rápido y recarga al guardar. |
+| **ESLint** | Revisar el código | Avisa de errores antes de ejecutar. |
 
-### Despliegue
-
-| Tecnología | Para qué se usa | Por qué |
-|---|---|---|
-| **Netlify** | Publicar el frontend | Despliega automáticamente al hacer `push` a GitHub. El `netlify.toml` evita reconstruir la web cuando solo cambia el backend, para no gastar créditos. |
-| **GitHub** | Control de versiones | Historial de cambios del proyecto (commits pequeños y con mensaje descriptivo). |
+El CSS está separado por componentes y páginas, un archivo para cada uno, para encontrar los estilos fácilmente.
 
 ---
 
@@ -64,33 +89,37 @@ Proyecto del **Trabajo Fin de Grado** de Ingeniería Informática (Escuela Super
 ```
 jerezone/
 ├── backend/
-│   ├── alembic/              # Migraciones de la BD
-│   │   └── versions/         #   1ª: esquema inicial · 2ª: carga de categorías
+│   ├── alembic/versions/       # Migraciones: esquema inicial, categorías y tipo de organizador
 │   ├── app/
-│   │   ├── main.py           # Punto de entrada de la API (FastAPI)
-│   │   ├── config.py         # Lee la configuración del .env (pydantic-settings)
-│   │   ├── database.py       # Conexión a la BD, sesiones y clase Base
-│   │   ├── models/           # Tablas: Evento, Sesion, Lugar, Categoria, Usuario
-│   │   └── importacion/      # Importador del JSON del Ayuntamiento
-│   │       ├── esquemas.py   #   Cómo viene el JSON (pydantic)
-│   │       ├── lector.py     #   1) Leer y validar
-│   │       ├── transformar.py#   2) Limpiar y adaptar
-│   │       └── guardar.py    #   3) Guardar en la BD sin duplicar
+│   │   ├── main.py             # Punto de entrada de la API
+│   │   ├── config.py           # Lee el .env
+│   │   ├── database.py         # Conexión a la BD
+│   │   ├── seguridad.py        # Contraseñas, tokens y clave de importación
+│   │   ├── esquemas.py         # Datos que devuelve la API de eventos
+│   │   ├── esquemas_usuarios.py# Datos de registro y login
+│   │   ├── models/             # Tablas: Evento, Sesion, Lugar, Categoria, Usuario
+│   │   ├── rutas/              # auth.py, eventos.py, importar.py
+│   │   └── importacion/        # descargar, lector, transformar, guardar
 │   ├── alembic.ini
-│   └── requirements.txt      # Dependencias de Python
-├── frontend/                 # React + Vite
-│   ├── public/_redirects     # Regla de Netlify para que funcione la SPA
+│   └── requirements.txt
+├── frontend/
+│   ├── public/                 # Logo, iconos y _redirects
 │   └── src/
-├── docker-compose.yml        # PostgreSQL en un contenedor
-├── netlify.toml              # Configuración de Netlify
-└── .env                      # Variables secretas (NO se sube a Git)
+│       ├── pages/              # Agenda y DetalleEvento
+│       ├── components/         # Tarjeta, fila, filtros, días y línea de fechas
+│       ├── api.js              # Llamadas a la API
+│       ├── dias.js             # Cálculo de los rangos de días
+│       └── formato.js          # Formato de fechas y precios
+├── resources/eventos.json      # JSON de ejemplo del Ayuntamiento
+├── docker-compose.yml          # PostgreSQL en un contenedor
+└── netlify.toml                # Configuración de Netlify
 ```
 
 ---
 
 ## Modelo de datos
 
-Idea clave: un **evento** es la actividad (por ejemplo, una obra de teatro) y una **sesión** es cada fecha y hora concretas en las que se hace. Una obra con 5 funciones es 1 evento con 5 sesiones, no 5 eventos repetidos.
+Idea clave: un **evento** es la actividad (una obra de teatro) y una **sesión** es cada fecha y hora en la que se hace. Una obra con 5 funciones es 1 evento con 5 sesiones.
 
 ```mermaid
 erDiagram
@@ -102,42 +131,47 @@ erDiagram
 
 | Tabla | Qué guarda |
 |---|---|
-| `eventos` | Título, subtítulo, descripción (HTML limpio), imagen, precio, origen (`ayuntamiento` / `organizador`), categoría, lugar y organizador. |
-| `sesiones` | Fecha de inicio y fin (con zona horaria), si está cancelada, y el id que tenía en el Ayuntamiento (`id_externo`, único). |
-| `lugares` | Nombre, dirección y coordenadas (latitud y longitud) para poder ponerlos en un mapa. |
+| `eventos` | Título, subtítulo, descripción, imagen, precio, origen, categoría, lugar y organizador. |
+| `sesiones` | Fecha de inicio y fin, si está cancelada y su id en el Ayuntamiento. |
+| `lugares` | Nombre, dirección y coordenadas. |
 | `categorias` | Flamenco, Zambombas, Música, Teatro, Infantil, Vino y gastronomía, Caballos, Exposiciones, Deportes y Otros. |
-| `usuarios` | Email (único), hash de la contraseña, nombre y rol (`usuario`, `organizador` o `admin`). |
+| `usuarios` | Correo, hash de la contraseña, nombre, rol y tipo de organizador. |
 
-Decisiones de diseño que merece la pena conocer:
+Decisiones de diseño:
 
-- **`Decimal` para el precio** (`Numeric(8,2)`), no `float`, para evitar errores de redondeo con dinero.
-- **Fechas con zona horaria** (`DateTime(timezone=True)`) en todas las tablas.
-- **Enums guardados como texto + `CHECK`** (`native_enum=False`), no como tipo `ENUM` de Postgres, porque es más fácil de modificar en futuras migraciones.
-- **Convención de nombres** para índices y restricciones (`pk_eventos`, `fk_...`), para que Alembic pueda modificarlas o borrarlas sin problemas.
-- **Restricción `CHECK`** en las sesiones: la fecha de fin no puede ser anterior a la de inicio.
-- **Contraseñas**: la tabla guarda el *hash*, nunca la contraseña en claro.
+- **`Decimal` para el precio**, para no tener errores de redondeo con el dinero.
+- **Fechas con zona horaria.** La web las muestra en hora de Madrid.
+- **Roles y origen como texto con `CHECK`**, porque es más fácil de cambiar que un `ENUM` de Postgres.
+- **Nombres fijos para las restricciones**, para que Alembic pueda modificarlas.
 
 ---
 
 ## Importador de eventos del Ayuntamiento
 
-Lee el JSON de eventos del Ayuntamiento de Jerez y lo guarda en la base de datos. Funciona en tres pasos independientes:
+Funciona en cuatro pasos separados:
 
-1. **Leer** (`lector.py`): carga el fichero y lo valida con pydantic. Si falta un campo o un tipo no coincide, falla aquí, antes de tocar la BD.
-2. **Transformar** (`transformar.py`): funciones puras (no tocan la BD) que:
-   - traducen las categorías del Ayuntamiento a las nuestras, con una lista de **prioridad** (si un evento es "Teatro" e "Infantil", gana Teatro);
-   - eligen la primera imagen válida (`.jpg`, `.jpeg` o `.png`);
-   - calculan la fecha de fin (si `hasta == desde` no hay hora de fin; si es anterior, se entiende que acaba de madrugada y se suma un día);
-   - **limpian el HTML** de las descripciones con una lista blanca;
-   - **agrupan** los registros del JSON que son el mismo evento en distintas fechas, usando una clave (título + lugar + descripción) normalizada sin tildes, mayúsculas ni espacios de más.
-3. **Guardar** (`guardar.py`): crea o actualiza eventos, lugares y sesiones.
+1. **Descargar** (`descargar.py`): baja el JSON de `URL_AYUNTAMIENTO`.
+2. **Leer** (`lector.py`): lo valida con Pydantic.
+3. **Transformar** (`transformar.py`): traduce las categorías por prioridad, elige la imagen, calcula la hora de fin, limpia el HTML y agrupa las fechas de un mismo evento (título + lugar + descripción).
+4. **Guardar** (`guardar.py`): crea o actualiza eventos, lugares y sesiones.
 
-Propiedades importantes:
+Cosas importantes:
 
-- **Se puede ejecutar varias veces sin duplicar nada** (es *idempotente*): las sesiones se reconocen por su `id_externo` y los lugares por su nombre normalizado.
-- **Cancela sesiones desaparecidas**: si una sesión futura ya no aparece en el JSON, se marca como `cancelado`. Si vuelve a aparecer, se "descancela".
-- **Protección contra JSON vacío**: si el fichero no trae eventos, no se importa nada. Así un fallo de descarga no cancela por error todas las sesiones futuras.
-- El `commit` lo hace quien llama a `guardar_eventos`, para poder deshacer todo si algo falla.
+- **Importar dos veces no duplica nada**: cada sesión se reconoce por su id del Ayuntamiento.
+- **Las sesiones futuras que desaparecen del JSON se cancelan**, no se borran.
+- **Un JSON vacío no se importa**, para no cancelarlo todo por un fallo.
+
+---
+
+## Cuentas y sesión
+
+Ver la agenda **no necesita cuenta**. Las cuentas son de tipo `usuario` u `organizador` (este último indica además el tipo de local o grupo). El rol `admin` existe en la base de datos, pero no se puede elegir al registrarse.
+
+1. **Registro:** se guarda solo el hash de la contraseña. El correo no se puede repetir.
+2. **Login:** devuelve un **token JWT** que dura 7 días.
+3. **Peticiones privadas:** se manda el token en la cabecera `Authorization: Bearer <token>`.
+
+Para probarlo sin la web: en `/docs`, haz el login, copia el token y pégalo en el botón **Authorize**.
 
 ---
 
@@ -145,10 +179,10 @@ Propiedades importantes:
 
 ### Requisitos
 
-- [Git](https://git-scm.com/)
-- [Docker Desktop](https://www.docker.com/products/docker-desktop/) (para la base de datos)
-- [Python 3.11 o superior](https://www.python.org/downloads/)
-- [Node.js](https://nodejs.org/) (versión 26.13.0 o en adelante) y npm
+- Git
+- Docker Desktop
+- Python 3.11 o superior
+- Node.js 22.13 o superior
 
 ### 1. Clonar el repositorio
 
@@ -157,33 +191,43 @@ git clone https://github.com/jesuusgallego/jerezone.git
 cd jerezone
 ```
 
-### 2. Crear el archivo `.env` (en la raíz del proyecto)
+### 2. Crear el `.env` en la raíz
 
-Copia este ejemplo y cambia los valores. El `.env` está en el `.gitignore`, así que no se sube al repositorio.
+El `.env` está en el `.gitignore`, así que no se sube.
 
 ```env
-# Datos que usa Docker para crear la base de datos
+# Datos con los que Docker crea la base de datos
 POSTGRES_USER=jerezone
 POSTGRES_PASSWORD=tu_contrasena
 POSTGRES_DB=jerezone
 
-# URL de conexión que usa el backend (formato: driver://usuario:contraseña@host:puerto/base_de_datos)
+# Conexión del backend (tiene que coincidir con lo de arriba)
 DATABASE_URL=postgresql+psycopg://jerezone:tu_contrasena@localhost:5432/jerezone
 
-# Webs que pueden llamar a la API desde el navegador (separadas por comas)
+# Webs que pueden llamar a la API (separadas por comas)
 CORS_ORIGINS=http://localhost:5173
 
-# Clave secreta para lanzar la importación. Es obligatoria
-TOKEN_IMPORTACION=rellena_con_tu_token
+# Clave para lanzar la importación (obligatoria)
+TOKEN_IMPORTACION=pon_una_clave_larga
 
-# Dirección de la API de eventos del Ayuntamiento
-URL_AYUNTAMIENTO=url_de_la_api_cuando_este_disponible
+# Clave con la que se firman los tokens de sesión (obligatoria)
+CLAVE_JWT=pon_otra_clave_larga
+
+# API de eventos del Ayuntamiento (opcional)
+URL_AYUNTAMIENTO=
 ```
 
-### 3. Levantar la base de datos
+Para generar una clave segura:
 
 ```bash
-# Arranca PostgreSQL en segundo plano (-d)
+# Imprime 64 caracteres aleatorios
+python -c "import secrets; print(secrets.token_hex(32))"
+```
+
+### 3. Base de datos
+
+```bash
+# Arranca PostgreSQL en segundo plano
 docker compose up -d
 ```
 
@@ -192,7 +236,7 @@ docker compose up -d
 ```bash
 cd backend
 
-# Crear y activar el entorno virtual
+# Crear y activar un entorno virtual (también vale conda)
 python -m venv .venv
 .venv\Scripts\activate          # Windows
 # source .venv/bin/activate     # Linux / macOS
@@ -200,28 +244,22 @@ python -m venv .venv
 # Instalar las dependencias
 pip install -r requirements.txt
 
-# Crear las tablas y cargar las categorías (migraciones)
+# Crear las tablas y cargar las categorías
 alembic upgrade head
 
-# Arrancar la API (con recarga automática al guardar)
+# Arrancar la API con recarga automática
 uvicorn app.main:app --reload
 ```
 
-La API queda en <http://127.0.0.1:8000> y la documentación automática en <http://127.0.0.1:8000/docs>.
+La API queda en <http://127.0.0.1:8000> y su documentación en <http://127.0.0.1:8000/docs>.
 
-### 5. Importar eventos del Ayuntamiento
+### 5. Cargar eventos de ejemplo
 
-Con el entorno virtual activo y desde la carpeta `backend`:
+Desde `backend`, con el entorno activado:
 
 ```bash
-# Solo leer y validar el JSON (no toca la BD)
-python -m app.importacion.lector ruta/al/fichero.json
-
-# Ver estadísticas de la transformación (categorías, sin imagen, agrupación...)
-python -m app.importacion.transformar ruta/al/fichero.json
-
-# Guardar los eventos en la BD (se puede repetir sin duplicar)
-python -m app.importacion.guardar ruta/al/fichero.json
+# Guarda en la BD los eventos del JSON de ejemplo (se puede repetir)
+python -m app.importacion.guardar ../resources/eventos.json
 ```
 
 ### 6. Frontend
@@ -229,67 +267,98 @@ python -m app.importacion.guardar ruta/al/fichero.json
 ```bash
 cd frontend
 npm install
-npm run dev        # servidor de desarrollo en http://localhost:5173
+npm run dev        # http://localhost:5173
 ```
 
-Otros comandos útiles:
+Los eventos de ejemplo son de 2025, así que para verlos hay que indicar una fecha en la URL:
+<http://localhost:5173/?desde=2025-04-25>
+
+Otros comandos:
 
 ```bash
-npm run lint       # revisar el código con ESLint
-npm run build      # generar la versión de producción (carpeta dist/)
-npm run preview    # probar la versión de producción en local
+npm run lint       # revisar el código
+npm run build      # versión de producción (carpeta dist/)
+npm run preview    # probar la versión de producción
 ```
 
 ---
 
 ## Variables de entorno
 
-| Variable | Dónde se usa | Descripción |
-|---|---|---|
-| `POSTGRES_USER` | Docker Compose | Usuario de PostgreSQL. |
-| `POSTGRES_PASSWORD` | Docker Compose | Contraseña de PostgreSQL. |
-| `POSTGRES_DB` | Docker Compose | Nombre de la base de datos. |
-| `DATABASE_URL` | Backend y Alembic | URL de conexión a la BD. **Obligatoria**: si falta, la app no arranca. |
-| `CORS_ORIGINS` | Backend | Webs con permiso para llamar a la API, separadas por comas. Por defecto `http://localhost:5173`. |
-| `VITE_API_URL` | Frontend | Dirección de la API. Si no existe, usa `http://127.0.0.1:8000`. |
-| `TOKEN_IMPORTACION` | Backend | Clave que hay que mandar para lanzar la importación. **Obligatoria**: si falta, la app no arranca. |
-| `URL_AYUNTAMIENTO` | Backend | Dirección de la API de eventos del Ayuntamiento. Opcional. |
+| Variable | Dónde se usa | Obligatoria | Descripción |
+|---|---|---|---|
+| `POSTGRES_USER` | Docker | En local | Usuario de PostgreSQL. |
+| `POSTGRES_PASSWORD` | Docker | En local | Contraseña de PostgreSQL. |
+| `POSTGRES_DB` | Docker | En local | Nombre de la base de datos. |
+| `DATABASE_URL` | Backend y Alembic | Sí | Conexión a la BD. |
+| `TOKEN_IMPORTACION` | Backend | Sí | Clave para lanzar la importación. |
+| `CLAVE_JWT` | Backend | Sí | Clave para firmar los tokens de sesión. |
+| `CORS_ORIGINS` | Backend | No | Por defecto `http://localhost:5173`. |
+| `URL_AYUNTAMIENTO` | Backend | No | Necesaria solo para importar desde la API. |
+| `VITE_API_URL` | Frontend | No | Dirección de la API. Por defecto `http://127.0.0.1:8000`. |
 
 ---
 
-## Endpoints actuales
+## Endpoints
 
 | Método | Ruta | Descripción |
 |---|---|---|
-| `GET` | `/health` | Comprueba que la API está levantada. Devuelve `{"status": "ok"}`. |
-| `GET` | `/health/db` | Igual, pero comprobando también la conexión con la base de datos. |
-| `GET` | `/docs` | Documentación interactiva (Swagger UI), generada por FastAPI. |
-| `GET` | `/eventos` | Agenda pública: eventos con sesiones futuras y no canceladas, ordenados por fecha. Admite `?desde=AAAA-MM-DD` opcional. |
-| `POST` | `/importar/ayuntamiento` | Descarga el JSON del Ayuntamiento y lo guarda en la BD. Exige la cabecera `X-Token-Importacion`. |
+| `GET` | `/health` | Comprueba que la API responde. |
+| `GET` | `/health/db` | Comprueba también la base de datos. |
+| `GET` | `/eventos` | Eventos sin terminar ni cancelar, ordenados por fecha. Admite `?desde=AAAA-MM-DD`. |
+| `GET` | `/eventos/{id}` | Detalle de un evento. `404` si no existe. |
+| `POST` | `/importar/ayuntamiento` | Importa los eventos. Pide la cabecera `X-Token-Importacion`. |
+| `POST` | `/auth/registro` | Crea una cuenta. `409` si el correo ya existe. |
+| `POST` | `/auth/login` | Devuelve el token y los datos de la cuenta. |
+| `GET` | `/auth/yo` | Datos de la cuenta del token. `401` si no vale. |
 
 ---
 
 ## Seguridad
 
-- **Secretos fuera del código**: contraseñas y URL de la BD están en el `.env`, que está en el `.gitignore`. Alembic también usa la URL del `.env` en vez de la del `alembic.ini`.
-- **HTML sanitizado**: las descripciones del Ayuntamiento se limpian con una lista blanca de etiquetas y atributos. Solo se permiten enlaces `http`, `https`, `mailto` y `tel`, así que se bloquean cosas como `javascript:` o `onclick`. Es una defensa contra XSS.
-- **CORS restringido** a las webs indicadas en `CORS_ORIGINS`.
-- **Validación de entrada** con pydantic: se rechazan datos con campos que faltan o de tipo incorrecto.
-- **Contraseñas** guardadas como hash, nunca en claro.
-- **Ruta de importación protegida** con una clave en cabecera que se comara con `secrets.compare_digest`, siempre tarda lo mismo.
+- **Secretos fuera del código**, en el `.env`.
+- **Contraseñas** guardadas como hash Argon2, nunca en claro.
+- **Login** con el mismo mensaje de error falle el correo o la contraseña, para no dar pistas.
+- **Token JWT** firmado y con caducidad. No va cifrado, por eso solo lleva el id y la fecha de caducidad.
+- **Importación protegida** con una clave que se compara con `secrets.compare_digest`, que tarda siempre lo mismo.
+- **HTML saneado** con una lista blanca de etiquetas y enlaces.
+- **CORS** limitado a las webs configuradas.
 
 ---
 
 ## Despliegue
 
-- **Frontend**: Netlify, con despliegue automático desde GitHub.
-  - `frontend/public/_redirects` redirige cualquier ruta a `index.html`, necesario para que una SPA no dé 404 al recargar.
-  - `netlify.toml` define un `ignore` que se salta el build cuando el commit no modifica nada dentro de `frontend/`.
-  - En Netlify hay que definir `VITE_API_URL` apuntando a la API desplegada.
-- **Backend**: Render (API) y Neon (DB) (`requirements.txt` con versiones fijadas y CORS configurable por variable de entorno). Al desplegar hay que definir `DATABASE_URL`, `CORS_ORIGINS` y `TOKEN_IMPORTACION` con los valores de producción.
+| Parte | Servicio |
+|---|---|
+| Frontend | Netlify (despliegue automático desde GitHub) |
+| API | Render |
+| Base de datos | Neon |
+
+- En **Netlify** hay que definir `VITE_API_URL`. El `netlify.toml` se salta el build si no cambia nada en `frontend/`.
+- En **Render** hay que definir `DATABASE_URL`, `CORS_ORIGINS`, `TOKEN_IMPORTACION` y `CLAVE_JWT`.
+- Las **migraciones** se tienen que aplicar también en la base de datos de Neon.
+- En el plan gratuito de Render, la primera petición tarda porque el servidor está dormido.
+
+---
+
+## Limitaciones y pendiente
+
+**Limitaciones conocidas**
+
+- La importación solo está probada con el JSON de ejemplo, falta la URL real del Ayuntamiento.
+- El importador nunca asigna las categorías Flamenco, Zambombas ni Caballos.
+- No hay tests automáticos, las pruebas son manuales.
+- No habrá moderación previa de los eventos de organizadores.
+
+**Pendiente**
+
+- Pantallas de registro y login.
+- Zona del organizador y rol de administrador.
+- Creación de eventos con IA y notificaciones.
+- PWA y protección de datos (RGPD).
 
 ---
 
 ## Autor
 
-**Jesús Gallego** — Trabajo Fin de Grado, Universidad de Cádiz.
+**Jesús Gallego**, Trabajo Fin de Grado, Universidad de Cádiz.
