@@ -94,10 +94,50 @@ tarjetas lleguen al borde */
   gap: 10px;
 }
 
+/* En el móvil no hay flechas ya que se usa el táctil */
+.carril-flecha{
+  display: none;
+}
+
 /* Filas en escritorio */
 @media (min-width: 1000px){
+  .carril{
+    margin-bottom: 40px;
+  }
+
+  .carril-cabecera{
+    gap: 14px;
+    margin-bottom: 14px;
+  }
+
+  .carril-cabecera h2{
+    font-size: 34px;
+  }
+
+  /* Botones cuadrados para pasar las tarjetas */
+  .carril-flecha{
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    color: var(--tinta);
+    background: var(--fondo);
+    border: 1px solid var(--tinta);
+    cursor: pointer;
+  }
+
+  /* La fila no se sale por los lados y se mueve con suavidad*/
   .carril-tira{
     gap: 16px;
+    margin: 0;
+    padding: 2px 0 16px;
+    scroll-behavior: smooth;
+  }
+
+  .carril-tira::-webkit-scrollbar-track{
+    margin: 0;
   }
 
   .carril-tira .tarjeta{
