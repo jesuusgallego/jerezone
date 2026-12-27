@@ -3,9 +3,14 @@ import secrets
 import jwt
 
 from datetime import UTC, datetime, timedelta
-from fastapi import Header, HTTPException, status
+from fastapi import Header, HTTPException, status, Depends
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pwdlib import PasswordHash
+from sqlalchemy.orm import Session
+
 from .config import settings
+from .database import get_db
+from .models import Usuario
 
 # Herramienta para hacer los hashes. recomended() usa Argon2 con ajustes seguros
 hasheador = PasswordHash.recommended()
@@ -39,6 +44,38 @@ def crear_token(id_usuario: int) -> str:
         "exp": datetime.now(UTC) + DURACION_SESION,
     }
     return jwt.encode(datos, settings.clave_jwt, algorithm=ALGORITMO)
+
+# Lee la cabecera 'Authorization: Bearer <token>'
+# Con auto_error=False, si falta no responde él: lo hacemos nosotros,
+# para dar siempre el mismo error
+lector_bearer = HTTPBearer(auto_error=False)
+
+# Devuelve la cuenta que hace la petición. Si el token no sirve, responde
+# con un 401 y la ruta no llega a ejecutarse
+def usuario_actual(
+    credenciales: HTTPAuthorizationCredentials | None = Depends(lector_bearer),
+    db: Session = Depends(get_db),
+) -> Usuario: 
+    no_autorizado = HTTPException(
+        status_code=status.HTTP_401_UNAUTHORIZED,
+        detail="Sesión no válida o caducada",
+        headers={"WWW-Authenticate": "Bearer"},
+    )
+    # No han mandado token
+    if credenciales is None:
+        raise no_autorizado
+
+    # decode comprueba la firma y la caducidad
+    try:
+        datos = jwt.decode(credenciales.credentials, settings.clave_jwt, algorithms=[ALGORITMO])
+    except jwt.InvalidTokenError as error:
+        raise no_autorizado from error
+
+    # Se busca la cuenta: puede que se haya borrado después de crear el token
+    usuario = db.get(Usuario, int(datos["sub"]))
+    if usuario is None:
+        raise no_autorizado
+    return usuario
 
 # Comprueba que la petición trae la cabecera 'X-Token-Importacion'
 # con la clave secreta del .env

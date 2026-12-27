@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 from app.database import get_db
 from app.esquemas_usuarios import RegistroEntrada, UsuarioSalida, LoginEntrada, LoginSalida
 from app.models import Usuario
-from app.seguridad import hashear_contrasena, comprobar_contrasena, crear_token
+from app.seguridad import hashear_contrasena, comprobar_contrasena, crear_token, usuario_actual
 
 router = APIRouter(prefix="/auth", tags=["Cuentas"])
 
@@ -56,3 +56,9 @@ def iniciar_sesion(datos: LoginEntrada, db: Session = Depends(get_db)):
         )
 
     return {"token": crear_token(usuario.id), "usuario": usuario}
+
+# Devuelve la cuenta dueña del token. React lo usará al recargar la
+# página para saber si la sesión sigue valiendo
+@router.get("/yo", response_model=UsuarioSalida)
+def quien_soy(usuario: Usuario = Depends(usuario_actual)):
+    return usuario
