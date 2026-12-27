@@ -6,6 +6,7 @@ from .config import settings
 from .database import engine
 from .rutas.importar import router as router_importar
 from .rutas.eventos import router as router_eventos
+from .rutas.auth import router as router_auth
 
 # Creamos la aplicación FastAPI. El título es el que sale en la documentación automática (/docs).
 app = FastAPI(title=f"{settings.app_name} - API")
@@ -24,6 +25,7 @@ app.add_middleware(
 #Enganchamos las rutas de importación y eventos a la app
 app.include_router(router_importar)
 app.include_router(router_eventos)
+app.include_router(router_auth)
 
 # Ruta de comprobación: sirve para ver rápido si la API está levantada. Devuelve {"status": "ok"}.
 # El frontend la usa para saber si tiene conexión con el backend.
