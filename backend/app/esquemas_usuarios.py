@@ -1,7 +1,7 @@
 # Esquemas de las cuentas, lo que nos manda el frontend al registrarse
 # y lo que le devolvemos
 from typing import Annotated, Literal
-from pydantic import BaseModel, EmailStr, Field, StringConstraints, field_validator, model_validator
+from pydantic import BaseModel, EmailStr, Field, StringConstraints, AfterValidator, model_validator
 from app.esquemas import EsquemaSalida
 from app.models import Rol
 
@@ -11,24 +11,21 @@ from app.models import Rol
 Nombre = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
 TipoOrganizador = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=50)]
 
+# Correo con forma válida (EmailStr) y pasado a minúsculas, para que
+# no haya dos cuentas que solo se diferencien en las mayúsculas
+Email = Annotated[EmailStr, AfterValidator(str.lower)]
+
 # Datos del formulario de registro (Entrada)
 class RegistroEntrada(BaseModel):
     nombre: Nombre
-    # EmailStr comprueba que tiene forma de correo
-    email: EmailStr
+    # Email comprueba que tiene forma de correo y lo pasa a minúsculas
+    email: Email
     # La contraseña no se recorta: los espacios cuentan
     contrasena: str = Field(min_length=8, max_length=128)
     # SOlo se admiten rol de usuario o organizador, si alguien introduce
     # 'admin', la API lo rechaza
     rol: Literal[Rol.USUARIO, Rol.ORGANIZADOR]
     tipo_organizador: TipoOrganizador | None = None
-
-    # El correo se guarda en minúsculas, para que non haya dos correos
-    # iguales que solo se diferencien en las mayúsculas
-    @field_validator("email")
-    @classmethod
-    def email_en_minusculas(cls, email: str) -> str:
-        return email.lower()
 
     # Se ejecuta cuando ya se han validado todos los campos
     @model_validator(mode="after")
@@ -48,3 +45,15 @@ class UsuarioSalida(EsquemaSalida):
     email: str
     rol: Rol
     tipo_organizador: str | None
+
+# Datos del formulario de inicio de sesión (Entrada)
+class LoginEntrada(BaseModel):
+    email: Email
+    # Comprobamos que coincidan las contraseñas
+    contrasena: str = Field(max_length=128)
+
+# Respuesta del login: el token y los datos de la cuenta, así
+# el frontend no tiene que hacer otra petición para saber quién eres
+class LoginSalida(BaseModel):
+    token: str
+    usuario: UsuarioSalida

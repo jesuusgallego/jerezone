@@ -1,6 +1,8 @@
 # Todo lo relacionado con la seguridad: desde contraseñas hasta tokens
 import secrets
+import jwt
 
+from datetime import UTC, datetime, timedelta
 from fastapi import Header, HTTPException, status
 from pwdlib import PasswordHash
 from .config import settings
@@ -13,6 +15,30 @@ hasheador = PasswordHash.recommended()
 # si la contraseña es la misma
 def hashear_contrasena(contrasena: str) -> str:
     return hasheador.hash(contrasena)
+
+# Comprueba si la contraseña de entrada corresponde al hash almacenado
+# El hash no se puede deshacer, por lo que verify vuelve a calcularlo
+# y lo compara
+def comprobar_contrasena(contrasena: str, hash_guardado: str) -> bool:
+    return hasheador.verify(contrasena, hash_guardado)
+
+# Forma de firmar el token: la misma clave firma y comprueba
+ALGORITMO = "HS256"
+# Cuánto dura la sesión abierta, cuando se acaba hace falta
+# volver a entrar, lo ponemos a 7 días para que no se haga demasiado pesado
+DURACION_SESION = timedelta(days=7)
+
+# Crea el token que identifica a cada cuenta
+# Va firmado pero no cifrado, cualquiera puede leer lo que lleva, pero
+# no cambiarlo. Por eso lleva solo id y caducidad
+def crear_token(id_usuario: int) -> str:
+    datos = {
+        # sub almacena de quién es el token
+        "sub": str(id_usuario),
+        # exp es la fecha de caducidad
+        "exp": datetime.now(UTC) + DURACION_SESION,
+    }
+    return jwt.encode(datos, settings.clave_jwt, algorithm=ALGORITMO)
 
 # Comprueba que la petición trae la cabecera 'X-Token-Importacion'
 # con la clave secreta del .env

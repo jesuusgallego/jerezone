@@ -30,5 +30,9 @@ class Settings(BaseSettings):
     # Dirección de la API de eventos del Ayuntamiento. Es opcional porque todavía no tenemos la real.
     url_ayuntamiento: str | None = None
 
+    # Clave secreta con la que se firman los tokens de sesión
+    # Es obligatoria, si no se encuentra en el .env, la app no empieza a funcionar
+    clave_jwt: str
+
 # Creamos UNA sola instancia de la configuración y la importamos desde el resto de archivos (from .config import settings).
 settings = Settings()

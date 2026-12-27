@@ -1,11 +1,12 @@
 # Rutas de las cuentas.
 from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 from app.database import get_db
-from app.esquemas_usuarios import RegistroEntrada, UsuarioSalida
+from app.esquemas_usuarios import RegistroEntrada, UsuarioSalida, LoginEntrada, LoginSalida
 from app.models import Usuario
-from app.seguridad import hashear_contrasena
+from app.seguridad import hashear_contrasena, comprobar_contrasena, crear_token
 
 router = APIRouter(prefix="/auth", tags=["Cuentas"])
 
@@ -39,3 +40,19 @@ def registrar(datos: RegistroEntrada, db: Session = Depends(get_db)):
         ) from error
 
     return usuario
+
+# Es POST para que la contraseña viaje en el cuerpo y no en la URL
+@router.post("/login", response_model=LoginSalida)
+def iniciar_sesion(datos: LoginEntrada, db: Session = Depends(get_db)):
+    # Busca la cuenta por el correo. Si no existe, devuelve none
+    usuario = db.scalar(select(Usuario).where(Usuario.email == datos.email))
+
+    # Usamos mismo mensaje si falla el correo o la contraseña, para
+    # no decir cuál de los dos está mal
+    if usuario is None or not comprobar_contrasena(datos.contrasena, usuario.hash_contrasena):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Correo o contraseña incorrectos",
+        )
+
+    return {"token": crear_token(usuario.id), "usuario": usuario}
