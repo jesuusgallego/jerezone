@@ -14,16 +14,25 @@ function App(){
     // Las pantallas de cuentas van de borde a borde
     const enCuenta = pathname === "/login";
 
-    // Clase del main según la pantalla
+    // Clases de la cabcera y del main según la pantalla
+    let claseCabecera = "cabecera";
     let claseMain = "";
-    if (enDetalle) claseMain = "principal-detalle";
-    if (enCuenta) claseMain = "principal-cuenta";
+
+    if (enDetalle){
+        claseCabecera = "cabecera cabecera-detalle";
+        claseMain = "principal-detalle";
+    }
+
+    if (enCuenta){
+        claseCabecera = "cabecera cabecera-cuenta";
+        claseMain = "principal-cuenta";
+    }
 
     return (
         <>  
-            {/* En el detalle añadimos una segunda clase para poder ocular la
-            cabcera en el móvil */}
-            <header className={enDetalle ? "cabecera cabecera-detalle" : "cabecera"}>
+            {/* La segunda clase permite ocultar la cabcera: en el móvil
+            en el detalle, y en escritorio en las pantallas de cuentas */}
+            <header className={claseCabecera}>
                 {/* Link es como un <a>, pero cambia de pantalla sin recargar toda la página*/}
                 <h1>
                     <Link to="/"><img src="/jerezone-wordmark.svg" alt="JereZone" /></Link>

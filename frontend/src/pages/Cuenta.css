@@ -18,6 +18,14 @@ main.principal-cuenta{
     padding: 0;
 }
 
+/* Envuelve la mitad animada y el formulario. En el móvil
+solo se ve el formulario */
+.cuenta-mitades{
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+}
+
 /* Ocupa todo el alto del main para poder dejar la nota abajo */
 .cuenta{
     display: flex;
@@ -125,4 +133,46 @@ main.principal-cuenta{
     color: var(--gris);
     font-size: 13px;
     text-align: center;
+}
+
+/* En escritorio hay dos mitades, la de la izquierda con animación */
+@media (min-width: 1000px){
+    /* El logo va dentro de la animación, así que sobra la cabecera */
+    header.cabecera-cuenta{
+        display: none;
+    }
+
+    main.principal-cuenta{
+        max-width: none;
+    }
+
+    .cuenta-mitades{
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+    }
+
+    /* El formulario centrado en su mitad */
+    .cuenta{
+        justify-content: center;
+        width: 100%;
+        max-width: 480px;
+        margin: 0 auto;
+        padding: 16px 0;
+    }
+
+    .cuenta-cabecera{
+        border-bottom: 0;
+    }
+
+    .cuenta-cabecera h2{
+        font-size: 60px;
+    }
+
+    .cuenta form{
+        flex: none;
+    }
+
+    .cuenta-nota{
+        margin-top: 18px;
+    }
 }

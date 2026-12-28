@@ -1,0 +1,49 @@
+/* En el móvil no se ve */
+.lado-marca{
+    display: none;
+}
+
+@media (min-width: 1000px){
+    /* relative para que el dibujo y la frase se coloquen dentro,
+    el fondo es el mismo color que la parte de arriba en la pared */
+    .lado-marca{
+        display: block;
+        position: relative;
+        overflow: hidden;
+        background: #0d0a08;
+    }
+
+    /* La animación ocupa toda la mitad. Al ser absolute no 
+    cuenta para el alto, así que no estira la página. */
+    .lado-marca-dibujo{
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+    }
+
+    /* relative para que quede por encima del dibujo */
+    .lado-marca-texto{
+        position: relative;
+        padding: 28px 40px;
+    }
+
+    .lado-marca-texto img{
+        display: block;
+        width: 200px;
+    }
+
+    /* Misma letra que los títulos. El tamaño depende del alto de
+    la ventana, para que en pantallas bajas no tape los arcos. */
+    .lado-marca-texto p{
+        max-width: 420px;
+        margin-top: 14px;
+        color: var(--fondo);
+        font-family: "Barlow Condensed", sans-serif;
+        font-size: clamp(26px, 4.4vh, 38px);
+        font-weight: 900;
+        line-height: 1.05;
+        text-transform: uppercase;
+        text-wrap: balance;
+    }
+}
