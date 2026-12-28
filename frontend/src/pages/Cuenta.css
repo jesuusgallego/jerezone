@@ -1,0 +1,128 @@
+/* Pantallas de inicio de sesión y registro */
+
+/* La app ocupa al menos toda la altura, para que la pantalla
+de cuentas pueda rellenar el hueco que deja la cabecera */
+#root:has(.cuenta){
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+}
+
+/* Sin el padding del main y con el formulario centrado */
+main.principal-cuenta{
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    width: 100%;
+    max-width: 640px;
+    padding: 0;
+}
+
+/* Ocupa todo el alto del main para poder dejar la nota abajo */
+.cuenta{
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+}
+
+.cuenta-cabecera{
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 20px 16px;
+    border-bottom: 1px solid var(--tinta);
+}
+
+/* Botón de volver cuadrado */
+.cuenta-volver{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    color: var(--tinta);
+    border: 1px solid var(--tinta);
+}
+
+.cuenta-cabecera h2{
+    font-family: "Barlow Condensed", sans-serif;
+    font-size: 44px;
+    font-weight: 900;
+    line-height: 1;
+    text-transform: uppercase;
+}
+
+.cuenta-cabecera p{
+    margin-top: 6px;
+    color: var(--gris);
+    font-size: 15px;
+}
+
+/* flex: 1 hace que el formulario llene el hueco que queda */
+.cuenta form{
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 14px;
+    padding: 24px 16px;
+}
+
+.campo{
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.campo span{
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+
+.campo input{
+    width: 100%;
+    height: 50px;
+    padding: 0 14px;
+    color: var(--tinta);
+    border: 1px solid var(--tinta);
+    border-radius: 0;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 500;
+}
+
+.boton-principal{
+    height: 54px;
+    margin-top: 10px;
+    color: var(--fondo);
+    background: var(--azul);
+    border: 0;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+}
+
+.cuenta-cambio{
+    margin-top: 6px;
+    color: var(--gris);
+    font-size: 15px;
+    text-align: center;
+}
+
+.cuenta-cambio a{
+    color: var(--azul);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+/* margin-top: auto la empuja al final de la pantalla */
+.cuenta-nota{
+    margin-top: auto;
+    color: var(--gris);
+    font-size: 13px;
+    text-align: center;
+}
