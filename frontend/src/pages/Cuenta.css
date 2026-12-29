@@ -135,6 +135,57 @@ solo se ve el formulario */
     text-align: center;
 }
 
+/* Las dos opciones del registro: ver eventos o publicarlos */
+.opciones{
+    display: flex;
+    gap: 6px;
+}
+
+.opcion{
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 4px;
+    padding: 12px;
+    color: var(--tinta);
+    background: var(--fondo);
+    border: 1px solid var(--tinta);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    text-align: left;
+    cursor: pointer;
+}
+
+.opcion strong{
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+
+/* La opción elegida va en negro */
+.opcion[aria-pressed="true"]{
+    color: var(--fondo);
+    background: var(--tinta);
+}
+
+/* El registro tiene más campos, así que van un poco más juntos en
+comparación con el login */
+.cuenta-registro form{
+    gap: 12px;
+    padding-top: 20px;
+    padding-bottom: 20px;
+}
+
+.cuenta-registro .campo input{
+    height: 48px;
+}
+
+.cuenta-aviso{
+    color: var(--gris);
+    font-size: 13px;
+}
+
 /* En escritorio hay dos mitades, la de la izquierda con animación */
 @media (min-width: 1000px){
     /* El logo va dentro de la animación, así que sobra la cabecera */
@@ -172,7 +223,47 @@ solo se ve el formulario */
         flex: none;
     }
 
+    /* En escritorio las opciones son más grandes */
+    .opcion{
+        padding: 14px;
+        font-size: 14px;
+    }
+
     .cuenta-nota{
         margin-top: 18px;
+    }
+}
+
+/* En ventanas de poca altura el registro se aprieta para que
+quepa sin tener que hacer scroll, debido a que tiene más campos
+que el login */
+@media (min-width: 1000px) and (max-height: 780px){
+    .cuenta-registro{
+        padding: 8px 0;
+    }
+
+    .cuenta-registro .cuenta-cabecera{
+        gap: 10px;
+        padding-top: 0;
+        padding-bottom: 12px;
+    }
+
+    .cuenta-registro .cuenta-cabecera h2{
+        font-size: 44px;
+    }
+
+    .cuenta-registro form{
+        gap: 8px;
+        padding-top: 8px;
+        padding-bottom: 0;
+    }
+
+    .cuenta-registro .campo input{
+        height: 42px;
+    }
+
+    .cuenta-registro .boton-principal{
+        height: 48px;
+        margin-top: 4px;
     }
 }

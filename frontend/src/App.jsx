@@ -3,6 +3,7 @@ import { Routes, Route, Link, useLocation} from "react-router-dom";
 import Agenda from "./pages/Agenda";
 import DetalleEvento from "./pages/DetalleEvento";
 import Login from "./pages/Login";
+import Registro from "./pages/Registro";
 
 function App(){
     // pathname es la parte de la URL después del dominio, por ejemplo "/eventos/60"
@@ -12,7 +13,7 @@ function App(){
     const enDetalle = pathname.startsWith("/eventos/");
 
     // Las pantallas de cuentas van de borde a borde
-    const enCuenta = pathname === "/login";
+    const enCuenta = pathname === "/login" || pathname === "/registro";
 
     // Clases de la cabcera y del main según la pantalla
     let claseCabecera = "cabecera";
@@ -48,6 +49,7 @@ function App(){
                     <Route path="/" element={<Agenda />} />
                     <Route path="/eventos/:id" element={<DetalleEvento />} />
                     <Route path="/login" element={<Login />} />
+                    <Route path="/registro" element={<Registro />} />
                 </Routes>
             </main>
         </>
