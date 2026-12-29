@@ -114,6 +114,21 @@ solo se ve el formulario */
     cursor: pointer;
 }
 
+/* Mientras se envía, el botón se ve apagado */
+.boton-principal:disabled{
+    opacity: 0.6;
+    cursor: wait;
+}
+
+/* Mensaje cuando no se puede entrar o crear la cuenta */
+.cuenta-error{
+    padding: 10px 12px;
+    color: #b00020;
+    border: 1px solid currentColor;
+    font-size: 14px;
+    font-weight: 600;
+}
+
 .cuenta-cambio{
     margin-top: 6px;
     color: var(--gris);
@@ -238,6 +253,17 @@ comparación con el login */
 quepa sin tener que hacer scroll, debido a que tiene más campos
 que el login */
 @media (min-width: 1000px) and (max-height: 780px){
+    .cuenta-error{
+        padding: 0;
+        border: 0;
+        font-size: 13px;
+    }
+
+    .cuenta form{
+        gap: 10px;
+        padding-bottom: 0;
+    }
+
     .cuenta-registro{
         padding: 8px 0;
     }

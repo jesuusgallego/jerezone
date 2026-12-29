@@ -35,3 +35,47 @@ export async function obtenerEvento(id){
 
     return respuesta.json();
 }
+
+// Manda datos a la API con un POST y devuelve su respuesta. Si algo
+// falla lanza un error con un texto que se puede mostrar por pantalla
+async function enviarDatos(ruta, datos){
+    let respuesta;
+    try{
+        respuesta = await fetch(`${API_URL}${ruta}`, {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify(datos),
+        });
+    }catch{
+        // Este error de fetch se produce si no ha podido hablar con la API
+        throw new Error("No se ha podido conectar. Inténtalo de nuevo");
+    }
+
+    if(respuesta.ok){
+        return respuesta.json();
+    }
+
+    // Estos errores los lanzamos nosotros, detail es una frase
+    if(respuesta.status === 401 || respuesta.status === 409){
+        const cuerpo = await respuesta.json();
+        throw new Error(cuerpo.detail);
+    }
+
+    // El error 422 se produce porque algún campo no ha pasado la
+    // validación de la API
+    if(respuesta.status === 422){
+        throw new Error("Revisa los datos del formulario");
+    }
+
+    throw new Error("Algo ha fallado. Inténtalo más tarde");
+}
+
+// Crea una cuenta nueva
+export function registrar(datos){
+    return enviarDatos("/auth/registro", datos);
+}
+
+// Comprueba el correo y la contraseña. Devuelve el token y la cuenta
+export function iniciarSesion(datos){
+    return enviarDatos("/auth/login", datos);
+}

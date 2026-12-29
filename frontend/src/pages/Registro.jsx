@@ -1,7 +1,8 @@
 // Pantalla para crear una cuenta, tanto de usuario como de organizador
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
+import { registrar } from "../api";
 import LadoMarca from "../components/LadoMarca";
 import "./Cuenta.css";
 
@@ -9,9 +10,30 @@ function Registro(){
     // El tipo de cuenta que se va a crear.
     const [esOrganizador, setEsOrganizador] = useState(true);
 
-    // La llamada a la API se hará más adelante
-    function enviar(evento){
+    // Mensaje de error y si estamos esperando a la API
+    const[error, setError] = useState("");
+    const[enviando, setEnviando] = useState(false);
+
+    // Sirve para cambiar de pantalla desde el código
+    const navigate = useNavigate();
+
+    async function enviar(evento){
         evento.preventDefault();
+
+        // Junta los campos en un objeto, usando el "name" de cada uno
+        const datos = Object.fromEntries(new FormData(evento.currentTarget));
+        // El rol no es un campo, sale del botón elegido arriba
+        datos.rol = esOrganizador ? "organizador" : "usuario";
+
+        setError("");
+        setEnviando(true);
+        try{
+            await registrar(datos);
+            navigate("/");
+        }catch (fallo){
+            setError(fallo.message);
+            setEnviando(false);
+        }
     }
 
     return (
@@ -43,7 +65,7 @@ function Registro(){
                     </div>
                 </div>
 
-                {/* Cada name es igual que el campo que espera a la API */}
+                {/* Cada name es igual que el campo que espera la API */}
                 <form onSubmit={enviar}>
                     <label className="campo">
                         <span>{esOrganizador ? "Nombre del local o grupo" : "Nombre"}</span>
@@ -72,12 +94,17 @@ function Registro(){
                             placeholder="Mínimo 8 caracteres" required />
                     </label>
 
-                    {esOrganizador && (
+                    {/* Si hay un error, este aviso deja su sitio */}
+                    {esOrganizador && !error && (
                         <p className="cuenta-aviso">Podrás publicar en cuanto crees la cuenta.</p>
                     )}
 
-                    <button type="submit" className="boton-principal">
-                        {esOrganizador ? "Crear cuenta de organizador" : "Crear cuenta"}
+                    {error && <p className="cuenta-error" role="alert">{error}</p>}
+
+                    <button type="submit" className="boton-principal" disabled={enviando}>
+                        {enviando
+                            ? "Creando cuenta..."
+                            : esOrganizador ? "Crear cuenta de organizador" : "Crear cuenta"}
                     </button>
 
                     <p className="cuenta-cambio">

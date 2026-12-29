@@ -1,13 +1,35 @@
 // Pantalla de inicio de sesión
-import { Link } from "react-router-dom";
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import LadoMarca from "../components/LadoMarca";
+import { iniciarSesion } from "../api";
 import "./Cuenta.css";
 
 function Login(){
-    // La llamada a la API va más adelante
-    function enviar(evento){
+    // Mensaje de error y si estamos esperando a la API
+    const [error, setError] = useState("");
+    const [enviando, setEnviando] = useState(false);
+
+    // Sirve para cambiar de pantalla desde el código
+    const navigate = useNavigate();
+
+    async function enviar(evento){
         evento.preventDefault();
+
+        // Junta los campos en un objeto, usando el "name" de cada uno
+        const datos = Object.fromEntries(new FormData(evento.currentTarget));
+
+        setError("");
+        setEnviando(true);
+        try{
+            // El token que devuelve se guardará en el paso 6
+            await iniciarSesion(datos);
+            navigate("/");
+        }catch(fallo){
+            setError(fallo.message);
+            setEnviando(false);
+        }
     }
 
     return (
@@ -39,7 +61,13 @@ function Login(){
                             autoComplete="current-password" required />
                     </label>
 
-                    <button type="submit" className="boton-principal">Entrar</button>
+                    {/* role="alert" hace que se pueda ver por pantalla */}
+                    {error && <p className="cuenta-error" role="alert">{error}</p>}
+
+                    {/* Desactivado mientras se está enviando los datos del formulario */}
+                    <button type="submit" className="boton-principal" disabled={enviando}>
+                        {enviando ? "Entrando..." : "Entrar"}
+                    </button>
 
                     <p className="cuenta-cambio">
                         ¿No tienes cuenta? <Link to="/registro">Regístrate</Link>
