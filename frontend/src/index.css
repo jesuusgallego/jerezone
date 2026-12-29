@@ -5,6 +5,7 @@
   --gris-claro: #f0efec;
   --azul: #0033a0;
   --fondo: #ffffff;
+  --rojo: #e4002b;
 }
 
 /* Así el padding no hace las cajas más anchas de la cuenta */
@@ -81,7 +82,7 @@ main {
 
 .en-curso{
   color: var(--fondo);
-  background: #e4002b;
+  background: var(--rojo);
 }
 
 /* Cabecera y contenido en escritorio */

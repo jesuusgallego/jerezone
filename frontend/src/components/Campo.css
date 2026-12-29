@@ -1,0 +1,59 @@
+/* Campos de los formularios */
+
+/* Hay dos columnas: el nombre va a la izquierda y el aviso a la derecha,
+con esto conseguimos que el formulario no crezca a lo largo y evitamos
+que se genere un scroll innecesario y que no es estético */
+.campo{
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 6px;
+}
+
+.campo span{
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+
+/* Etiqueta roja del aviso */
+.campo-error{
+    grid-column: 2;
+    padding: 1px 6px;
+    color: var(--fondo);
+    background: var(--rojo);
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+
+/* La caja ocupa las dos columnas */
+.campo input{
+    grid-column: 1 / -1;
+    width: 100%;
+    height: 50px;
+    padding: 0 14px;
+    color: var(--tinta);
+    border: 1px solid var(--tinta);
+    border-radius: 0;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 500;
+}
+
+/* El campo en el que estás se marca de azul. El contorno se pinta
+por dentro */
+.campo input:focus{
+    outline: 2px solid var(--azul);
+    outline-offset: -2px;
+}
+
+/* Si tiene un aviso va de color rojo, aunque se esté escribiendo en él */
+.campo input[aria-invalid="true"]{
+    border-color: var(--rojo);
+    outline: 2px solid var(--rojo);
+    outline-offset: -2px;
+}

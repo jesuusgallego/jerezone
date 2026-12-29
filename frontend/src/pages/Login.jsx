@@ -4,6 +4,8 @@ import { Link, useNavigate } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import LadoMarca from "../components/LadoMarca";
 import { iniciarSesion } from "../api";
+import { useValidacion } from "../useValidacion";
+import Campo from "../components/Campo";
 import "./Cuenta.css";
 
 function Login(){
@@ -11,16 +13,24 @@ function Login(){
     const [error, setError] = useState("");
     const [enviando, setEnviando] = useState(false);
 
+    // Avisos de cada campo
+    const { errores, revisar, corregir } = useValidacion();
+
     // Sirve para cambiar de pantalla desde el código
     const navigate = useNavigate();
 
     async function enviar(evento){
         evento.preventDefault();
 
+        // Borra el error del intento anterior
+        setError("");
+
+        // Si falta alfo no se llama a la API
+        if (!revisar(evento.currentTarget)) return;
+
         // Junta los campos en un objeto, usando el "name" de cada uno
         const datos = Object.fromEntries(new FormData(evento.currentTarget));
 
-        setError("");
         setEnviando(true);
         try{
             // El token que devuelve se guardará en el paso 6
@@ -48,20 +58,16 @@ function Login(){
                     </div>
                 </div>
 
-                <form onSubmit={enviar}>
-                    {/* Al meter el input dentro del label se quedan
-                    unidos: si pulsas el texto, el cursor va al campo */}
-                    <label className="campo">
-                        <span>Correo electrónico</span>
-                        <input type="email" name="email" autoComplete="email" required />
-                    </label>
-                    <label className="campo">
-                        <span>Contraseña</span>
-                        <input type="password" name="contrasena"
-                            autoComplete="current-password" required />
-                    </label>
+                {/* Con noValidate quitamos los globos generados por el
+                navegador, para que aparezcan los personalizados */}
+                <form noValidate onSubmit={enviar} onChange={corregir}>
+                    <Campo etiqueta="Correo electrónico" error={errores.email}
+                        type="email" name="email" autoComplete="email" required />
+                    <Campo etiqueta="Contraseña" error={errores.contrasena}
+                        type="password" name="contrasena"
+                        autoComplete="current-password" required />
 
-                    {/* role="alert" hace que se pueda ver por pantalla */}
+                    {/* role="alert" hace que un lector de pantalla lo lea */}
                     {error && <p className="cuenta-error" role="alert">{error}</p>}
 
                     {/* Desactivado mientras se está enviando los datos del formulario */}
